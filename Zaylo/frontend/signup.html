@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create Account | ZAYLO</title><link rel="stylesheet" href="styles.css"></head>
+<body class="auth-page signup-page"><div class="auth-top"><a class="brand" href="index.html"><span class="brand-mark">Z</span><span>ZAYLO</span></a><a class="back-home" href="index.html">← Back to Home</a></div>
+<main class="auth-layout signup-layout"><section class="auth-story"><div class="story-kicker">FIND YOUR EVERYDAY FAVOURITES</div><h1>Make room<br>for <em>good things.</em></h1><p>Create your ZAYLO account and enjoy a more<br>personal way to discover the everyday.</p><div class="story-points"><span>✦ Curated discoveries</span><span>♡ Save what you love</span><span>♧ A smoother checkout</span></div></section>
+<section class="auth-card signup-card"><a class="brand card-brand" href="index.html"><span class="brand-mark">Z</span><span>ZAYLO</span></a><h2>Create Your Account</h2><p class="card-subtitle">Join ZAYLO for a better shopping experience</p>
+<form id="signupForm"><div class="form-grid">
+<label class="field"><span>♙</span><input name="fullname" placeholder="Full Name" autocomplete="name" required></label>
+<label class="field"><span>☎</span><input type="tel" name="phone" placeholder="Phone Number" autocomplete="tel" pattern="[0-9+() -]{7,16}" required></label>
+<fieldset class="gender full"><legend>Gender</legend><label><input type="radio" name="gender" value="Male" required> Male</label><label><input type="radio" name="gender" value="Female"> Female</label><label><input type="radio" name="gender" value="Other"> Other</label></fieldset>
+<label class="field full"><span>▦</span><input type="date" name="dob" aria-label="Date of Birth" required></label>
+<label class="field full"><span>✉</span><input type="email" name="email" placeholder="Email Address" autocomplete="email" required></label>
+<label class="field full"><span>♙</span><input type="password" name="password" placeholder="Password (minimum 8 characters)" minlength="8" required autocomplete="new-password"></label>
+<label class="field full"><span>♙</span><input type="password" name="confirmPassword" placeholder="Confirm Password" minlength="8" required autocomplete="new-password"></label>
+</div><button class="submit-btn" type="submit">Create Account <span>→</span></button><p class="form-message" id="signupMessage" aria-live="polite"></p></form>
+<p class="switch-link existing">Already have an account? <a href="login.html">Login →</a></p><p class="fine-print">Your details stay safe with us. We respect your privacy.</p></section></main><script src="app.js"></script></body></html>

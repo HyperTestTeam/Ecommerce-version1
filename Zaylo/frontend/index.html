@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#003d27"><title>ZAYLO — Good things for every day</title><link rel="stylesheet" href="styles.css"></head>
+<body class="home-page">
+<div class="announcement">Thoughtful things for the everyday, all in one place.</div>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">Z</span><span>ZAYLO</span></a><label class="search"><span>⌕</span><input placeholder="Search products, brands, categories" aria-label="Search products"></label><nav class="top-actions"><a class="explore-nav" href="#categories">Explore <span>→</span></a><a class="login-nav" href="login.html"><span>♙</span> Login</a><a class="bag" href="#categories" aria-label="Shopping bag">▢</a></nav></header>
+<nav class="category-nav" id="categories"><a href="#categories">Fashion &amp; Clothing</a><a href="#categories">Men's Fashion</a><a href="#categories">Women's Fashion</a><a href="#categories">Kids' Fashion</a><a href="#categories">Electronics</a><a href="#categories">Mobiles &amp; Accessories</a><a href="#categories">Home &amp; Kitchen</a><a href="#categories">Beauty &amp; Personal Care</a><a class="all-products" href="#shop">All products&nbsp; →</a></nav>
+<main><section class="hero"><div class="hero-copy"><div class="eyebrow"><i></i> EVERYDAY, THOUGHTFULLY FOUND</div><h1>ZAYLO</h1><h2>Good things for every day.</h2><p>Explore a considered mix of fashion, home, tech and<br class="desktop-only"> everyday essentials—all in one place.</p><div class="hero-buttons"><a class="primary-btn" href="#shop">Explore the collection <span>→</span></a><a class="text-btn" href="#categories">Browse categories ↗</a></div><small>✓ &nbsp;Secure checkout through Shopify when you're ready.</small></div><div class="hero-photo" role="img" aria-label="Thoughtfully curated fashion and everyday essentials"></div><div class="hero-stamp">● &nbsp;Made for the everyday</div></section>
+<section class="benefits" id="shop"><div><b>♧</b><span><strong>Free Shipping</strong><small>On orders over $50</small></span></div><div><b>♢</b><span><strong>Secure Payments</strong><small>100% secure checkout</small></span></div><div><b>▧</b><span><strong>Easy Returns</strong><small>Hassle-free returns</small></span></div><div><b>☏</b><span><strong>24/7 Support</strong><small>We're here to help</small></span></div></section>
+<section class="shop-categories"><h2><span></span> Shop by Category <span></span></h2><div class="category-cards"><a href="#shop"><div class="category-icon green">👕</div><b>Men's Fashion</b></a><a href="#shop"><div class="category-icon rose">👗</div><b>Women's Fashion</b></a><a href="#shop"><div class="category-icon blue">🧸</div><b>Kids' Fashion</b></a><a href="#shop"><div class="category-icon gray">🎧</div><b>Electronics</b></a><a href="#shop"><div class="category-icon blue">📱</div><b>Mobiles &amp; Accessories</b></a><a href="#shop"><div class="category-icon sand">🍳</div><b>Home &amp; Kitchen</b></a><a href="#shop"><div class="category-icon rose">🧴</div><b>Beauty &amp; Personal Care</b></a><a href="#shop"><div class="category-icon green">👟</div><b>Footwear</b></a></div></section></main>
+<footer>© 2026 ZAYLO. Thoughtful things for the everyday.</footer><script src="app.js"></script></body></html>
+
+
+/* Final readability + larger authentication cards + green header actions */
+.top-actions .explore-nav,
+.top-actions .login-nav{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:46px;padding:0 19px;border-radius:11px;
+  background:linear-gradient(135deg,#08764b,#00472f);color:#fff!important;
+  border:1px solid #08764b;font-size:15px;font-weight:750;
+  box-shadow:0 5px 13px rgba(0,67,42,.18);transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.top-actions .explore-nav span{color:#fff!important}
+.top-actions .explore-nav:hover,.top-actions .login-nav:hover{
+  background:linear-gradient(135deg,#09643f,#003b28);transform:translateY(-1px);
+  box-shadow:0 7px 17px rgba(0,67,42,.24)
+}
+.auth-layout{max-width:1280px;grid-template-columns:minmax(0,1fr) 520px;gap:54px}
+.signup-layout{max-width:1340px;grid-template-columns:minmax(0,1fr) 590px;gap:48px}
+.auth-card{padding:38px 44px 32px;border-radius:28px}
+.auth-card h2{font-size:34px}
+.card-subtitle{font-size:16px}
+.field{height:60px;padding:0 17px;gap:14px;border-radius:13px}
+.field>span{font-size:22px}
+.field input,.field input::placeholder{font-size:18px;font-weight:600}
+.field input{color:#102c1e}
+.field input::placeholder{color:#344c3e;opacity:1}
+.auth-card form{gap:15px}
+.captcha-row{grid-template-columns:minmax(0,1fr) 82px 42px;gap:9px}
+.captcha-code{font-size:20px}
+.refresh{font-size:26px}
+.submit-btn{height:60px;font-size:18px;border-radius:12px}
+.switch-link,.switch-link a{font-size:16px}
+.signup-card{padding:34px 38px 30px}
+.signup-card h2{font-size:31px}
+.signup-card .card-subtitle{font-size:15px}
+.signup-card form{gap:13px}
+.signup-card .form-grid{gap:11px}
+.signup-card .form-grid .field{height:56px;padding:0 14px}
+.signup-card .form-grid .field input,
+.signup-card .form-grid .field input::placeholder{font-size:16px;font-weight:600}
+.gender,.gender legend,.gender label{font-size:15px}
+.gender{gap:13px}
+.signup-card .submit-btn{height:58px;font-size:17px}
+@media(max-width:1050px){
+ .auth-layout,.signup-layout{grid-template-columns:minmax(0,1fr) minmax(430px,520px);gap:28px}
+ .signup-layout{grid-template-columns:minmax(0,1fr) minmax(480px,590px)}
+}
+@media(max-width:760px){
+ .top-actions .explore-nav,.top-actions .login-nav{min-height:40px;padding:0 12px;font-size:13px;border-radius:9px}
+ .auth-layout,.signup-layout{display:flex;flex-direction:column;gap:20px;padding:24px 5% 45px}
+ .auth-card,.signup-card{width:100%;max-width:560px;padding:30px 24px 26px}
+ .auth-card h2,.signup-card h2{font-size:29px}
+ .card-subtitle,.signup-card .card-subtitle{font-size:15px}
+ .field{height:58px}
+ .field input,.field input::placeholder{font-size:17px}
+ .signup-card .form-grid .field{height:54px}
+ .signup-card .form-grid .field input,.signup-card .form-grid .field input::placeholder{font-size:16px}
+ .submit-btn,.signup-card .submit-btn{height:58px;font-size:17px}
+ .gender,.gender legend,.gender label{font-size:14px}
+}
+@media(max-width:390px){
+ .top-actions .explore-nav{padding:0 9px;font-size:12px}
+ .top-actions .login-nav{padding:0 9px;font-size:12px}
+ .auth-card,.signup-card{padding:25px 17px 22px}
+ .field input,.field input::placeholder{font-size:16px}
+}
