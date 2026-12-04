@@ -8,7 +8,12 @@ class Product(models.Model):
     # Basic Information
     product_id = models.CharField(max_length=50, unique=True)
     product_name = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=220, unique=True, blank=True)
+
+    slug = models.SlugField(
+        max_length=220,
+        unique=True,
+        blank=True
+    )
 
     brand = models.CharField(max_length=100, blank=True)
     category = models.CharField(max_length=100)
@@ -45,7 +50,7 @@ class Product(models.Model):
         default=0
     )
 
-    # Image URLs (Optional)
+    # Optional Image URLs
     images = models.TextField(
         blank=True,
         help_text="Optional image URLs separated by commas"
@@ -68,9 +73,20 @@ class Product(models.Model):
 
     def save(self, *args, **kwargs):
 
-        # Automatically generate slug
+        # Automatically generate unique slug
         if not self.slug:
-            self.slug = slugify(self.product_name)
+            base_slug = slugify(self.product_name)
+            unique_slug = base_slug
+            counter = 1
+
+            while Product.objects.filter(
+                slug=unique_slug
+            ).exclude(pk=self.pk).exists():
+
+                unique_slug = f"{base_slug}-{counter}"
+                counter += 1
+
+            self.slug = unique_slug
 
         # Automatically calculate discount
         if self.mrp > 0:
@@ -92,25 +108,22 @@ class Product(models.Model):
         return self.product_name
 
     class Meta:
-        ordering = ['-created_at']
+        ordering = ["-created_at"]
         verbose_name = "Product"
         verbose_name_plural = "Products"
 
 
-# ==========================================
-# MULTIPLE PRODUCT IMAGE MODEL
-# ==========================================
-
+# Multiple Product Images
 class ProductImage(models.Model):
 
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
-        related_name='product_images'
+        related_name="product_images"
     )
 
     image = models.ImageField(
-        upload_to='products/'
+        upload_to="products/"
     )
 
     def __str__(self):

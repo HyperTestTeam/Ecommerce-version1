@@ -7,7 +7,7 @@ from .models import Product, ProductImage
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 3
-    fields = ('image',)
+    fields = ("image",)
     verbose_name = "Product Image"
     verbose_name_plural = "Product Images"
 
@@ -16,91 +16,95 @@ class ProductImageInline(admin.TabularInline):
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
 
+    # Display all products from the database
+    def get_queryset(self, request):
+        return Product.objects.all()
+
     # Multiple images inside Product form
     inlines = [ProductImageInline]
 
     list_display = (
-        'product_id',
-        'product_name',
-        'category',
-        'mrp',
-        'selling_price',
-        'discount_percentage',
-        'stock_quantity',
-        'in_stock',
-        'status',
+        "product_id",
+        "product_name",
+        "category",
+        "mrp",
+        "selling_price",
+        "discount_percentage",
+        "stock_quantity",
+        "in_stock",
+        "status",
     )
 
     list_filter = (
-        'category',
-        'in_stock',
-        'affiliate_enabled',
-        'status',
+        "category",
+        "in_stock",
+        "affiliate_enabled",
+        "status",
     )
 
     search_fields = (
-        'product_id',
-        'product_name',
-        'brand',
-        'category',
+        "product_id",
+        "product_name",
+        "brand",
+        "category",
     )
 
     readonly_fields = (
-        'discount_percentage',
-        'in_stock',
-        'created_at',
-        'updated_at',
+        "discount_percentage",
+        "in_stock",
+        "created_at",
+        "updated_at",
     )
 
     fieldsets = (
 
-        ('Basic Information', {
-            'fields': (
-                'product_id',
-                'product_name',
-                'slug',
-                'brand',
-                'category',
-                'subcategory',
-                'description',
+        ("Basic Information", {
+            "fields": (
+                "product_id",
+                "product_name",
+                "slug",
+                "brand",
+                "category",
+                "subcategory",
+                "description",
             )
         }),
 
-        ('Product Details', {
-            'fields': (
-                'quality_fabric_type',
-                'sizes',
-                'images',
+        ("Product Details", {
+            "fields": (
+                "quality_fabric_type",
+                "sizes",
+                "images",
             )
         }),
 
-        ('Pricing Details', {
-            'fields': (
-                'mrp',
-                'selling_price',
-                'discount_percentage',
+        ("Pricing Details", {
+            "fields": (
+                "mrp",
+                "selling_price",
+                "discount_percentage",
             )
         }),
 
-        ('Stock Details', {
-            'fields': (
-                'stock_quantity',
-                'in_stock',
+        ("Stock Details", {
+            "fields": (
+                "stock_quantity",
+                "in_stock",
             )
         }),
 
-        ('Affiliate Details', {
-            'fields': (
-                'affiliate_enabled',
-                'product_url',
+        ("Affiliate Details", {
+            "fields": (
+                "affiliate_enabled",
+                "product_url",
             )
         }),
 
-        ('Product Status', {
-            'fields': (
-                'status',
-                'created_at',
-                'updated_at',
+        ("Product Status", {
+            "fields": (
+                "status",
+                "created_at",
+                "updated_at",
             )
         }),
     )
@@ -111,12 +115,12 @@ class ProductAdmin(admin.ModelAdmin):
 class ProductImageAdmin(admin.ModelAdmin):
 
     list_display = (
-        'id',
-        'product',
-        'image',
+        "id",
+        "product",
+        "image",
     )
 
     search_fields = (
-        'product__product_name',
-        'product__product_id',
+        "product__product_name",
+        "product__product_id",
     )
