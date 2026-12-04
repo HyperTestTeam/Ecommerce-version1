@@ -34,6 +34,16 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
 ]
 
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+EXTRA_ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS")
+if EXTRA_ALLOWED_HOSTS:
+    ALLOWED_HOSTS.extend(
+        host.strip() for host in EXTRA_ALLOWED_HOSTS.split(",") if host.strip()
+    )
+
 
 # ==========================================
 # APPLICATIONS
@@ -61,6 +71,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
 
@@ -165,6 +176,7 @@ USE_TZ = True
 # ==========================================
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # ==========================================
@@ -181,6 +193,20 @@ MEDIA_ROOT = BASE_DIR / "media"
 # ==========================================
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+
+# ==========================================
+# CORS CONFIGURATION
+# ==========================================
+
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
+]
 
 
 # ==========================================
