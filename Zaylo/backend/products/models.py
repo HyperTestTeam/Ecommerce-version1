@@ -5,7 +5,10 @@ from django.utils.text import slugify
 
 class Product(models.Model):
 
-    # Basic Information
+    # =====================================
+    # BASIC INFORMATION
+    # =====================================
+
     product_id = models.CharField(max_length=50, unique=True)
     product_name = models.CharField(max_length=200)
 
@@ -21,7 +24,10 @@ class Product(models.Model):
 
     description = models.TextField(blank=True)
 
-    # Product Details
+    # =====================================
+    # PRODUCT DETAILS
+    # =====================================
+
     quality_fabric_type = models.CharField(
         max_length=100,
         blank=True
@@ -33,7 +39,10 @@ class Product(models.Model):
         help_text="Example: XS, S, M, L, XL, XXL"
     )
 
-    # Pricing
+    # =====================================
+    # PRICING
+    # =====================================
+
     mrp = models.DecimalField(
         max_digits=10,
         decimal_places=2
@@ -50,31 +59,101 @@ class Product(models.Model):
         default=0
     )
 
-    # Optional Image URLs
+    # =====================================
+    # PRODUCT IMAGES
+    # =====================================
+
     images = models.TextField(
         blank=True,
         help_text="Optional image URLs separated by commas"
     )
 
-    # Stock Details
+    # =====================================
+    # STOCK DETAILS
+    # =====================================
+
     stock_quantity = models.PositiveIntegerField(default=0)
     in_stock = models.BooleanField(default=False)
 
-    # Affiliate Details
+    # =====================================
+    # AFFILIATE DETAILS
+    # =====================================
+
     affiliate_enabled = models.BooleanField(default=False)
     product_url = models.URLField(blank=True)
 
-    # Product Status
+    # =====================================
+    # PRODUCT STATUS
+    # =====================================
+
     status = models.BooleanField(default=True)
 
-    # Timestamps
+    # =====================================
+    # TRENDING NOW
+    # =====================================
+
+    is_trending = models.BooleanField(
+        default=False,
+        verbose_name="Show in Trending Now"
+    )
+
+    # =====================================
+    # FLASH DEALS
+    # =====================================
+
+    is_flash_deal = models.BooleanField(
+        default=False,
+        verbose_name="Enable Flash Deal"
+    )
+
+    flash_deal_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+
+    flash_deal_start = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    flash_deal_end = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    # =====================================
+    # MOST SHARED DEALS
+    # =====================================
+
+    share_count = models.PositiveIntegerField(default=0)
+
+    # =====================================
+    # TODAY'S TOP DEALS
+    # =====================================
+
+    is_today_top_deal = models.BooleanField(
+        default=False,
+        verbose_name="Show in Today's Top Deals"
+    )
+
+    # =====================================
+    # TIMESTAMPS
+    # =====================================
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # =====================================
+    # SAVE METHOD
+    # =====================================
 
     def save(self, *args, **kwargs):
 
         # Automatically generate unique slug
         if not self.slug:
+
             base_slug = slugify(self.product_name)
             unique_slug = base_slug
             counter = 1
@@ -90,6 +169,7 @@ class Product(models.Model):
 
         # Automatically calculate discount
         if self.mrp > 0:
+
             discount = (
                 (self.mrp - self.selling_price) / self.mrp
             ) * 100
@@ -113,7 +193,46 @@ class Product(models.Model):
         verbose_name_plural = "Products"
 
 
-# Multiple Product Images
+# =========================================
+# PROXY MODELS FOR ADMIN SECTIONS
+# =========================================
+
+class TrendingNow(Product):
+
+    class Meta:
+        proxy = True
+        verbose_name = "Trending Now"
+        verbose_name_plural = "Trending Now"
+
+
+class FlashDeals(Product):
+
+    class Meta:
+        proxy = True
+        verbose_name = "Flash Deal"
+        verbose_name_plural = "Flash Deals"
+
+
+class MostSharedDeals(Product):
+
+    class Meta:
+        proxy = True
+        verbose_name = "Most Shared Deal"
+        verbose_name_plural = "Most Shared Deals"
+
+
+class TodayTopDeals(Product):
+
+    class Meta:
+        proxy = True
+        verbose_name = "Today's Top Deal"
+        verbose_name_plural = "Today's Top Deals"
+
+
+# =========================================
+# MULTIPLE PRODUCT IMAGES
+# =========================================
+
 class ProductImage(models.Model):
 
     product = models.ForeignKey(

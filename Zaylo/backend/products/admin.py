@@ -1,26 +1,36 @@
 
 from django.contrib import admin
-from .models import Product, ProductImage
+
+from .models import (
+    Product,
+    ProductImage,
+    TrendingNow,
+    FlashDeals,
+    MostSharedDeals,
+    TodayTopDeals,
+)
 
 
-# Multiple Image Upload Section
+# =========================================
+# MULTIPLE PRODUCT IMAGE UPLOAD
+# =========================================
+
 class ProductImageInline(admin.TabularInline):
+
     model = ProductImage
     extra = 3
     fields = ("image",)
+
     verbose_name = "Product Image"
     verbose_name_plural = "Product Images"
 
 
-# Product Admin
-@admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+# =========================================
+# COMMON PRODUCT ADMIN
+# =========================================
 
-    # Display all products from the database
-    def get_queryset(self, request):
-        return Product.objects.all()
+class BaseProductAdmin(admin.ModelAdmin):
 
-    # Multiple images inside Product form
     inlines = [ProductImageInline]
 
     list_display = (
@@ -32,13 +42,6 @@ class ProductAdmin(admin.ModelAdmin):
         "discount_percentage",
         "stock_quantity",
         "in_stock",
-        "status",
-    )
-
-    list_filter = (
-        "category",
-        "in_stock",
-        "affiliate_enabled",
         "status",
     )
 
@@ -107,10 +110,134 @@ class ProductAdmin(admin.ModelAdmin):
                 "updated_at",
             )
         }),
+
+        ("Deals & Promotions", {
+            "fields": (
+                "is_trending",
+                "is_flash_deal",
+                "flash_deal_price",
+                "flash_deal_start",
+                "flash_deal_end",
+                "share_count",
+                "is_today_top_deal",
+            )
+        }),
     )
 
 
-# Product Image Admin
+# =========================================
+# MAIN PRODUCTS
+# =========================================
+
+@admin.register(Product)
+class ProductAdmin(BaseProductAdmin):
+
+    list_filter = (
+        "category",
+        "in_stock",
+        "affiliate_enabled",
+        "status",
+        "is_trending",
+        "is_flash_deal",
+        "is_today_top_deal",
+    )
+
+
+# =========================================
+# TRENDING NOW
+# =========================================
+
+@admin.register(TrendingNow)
+class TrendingNowAdmin(BaseProductAdmin):
+
+    list_display = (
+        "product_id",
+        "product_name",
+        "category",
+        "selling_price",
+        "in_stock",
+        "status",
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(
+            is_trending=True
+        )
+
+
+# =========================================
+# FLASH DEALS
+# =========================================
+
+@admin.register(FlashDeals)
+class FlashDealsAdmin(BaseProductAdmin):
+
+    list_display = (
+        "product_id",
+        "product_name",
+        "selling_price",
+        "flash_deal_price",
+        "flash_deal_start",
+        "flash_deal_end",
+        "status",
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(
+            is_flash_deal=True
+        )
+
+
+# =========================================
+# MOST SHARED DEALS
+# =========================================
+
+@admin.register(MostSharedDeals)
+class MostSharedDealsAdmin(BaseProductAdmin):
+
+    list_display = (
+        "product_id",
+        "product_name",
+        "category",
+        "selling_price",
+        "share_count",
+        "status",
+    )
+
+    ordering = ("-share_count",)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(
+            share_count__gt=0
+        )
+
+
+# =========================================
+# TODAY'S TOP DEALS
+# =========================================
+
+@admin.register(TodayTopDeals)
+class TodayTopDealsAdmin(BaseProductAdmin):
+
+    list_display = (
+        "product_id",
+        "product_name",
+        "category",
+        "selling_price",
+        "is_today_top_deal",
+        "status",
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(
+            is_today_top_deal=True
+        )
+
+
+# =========================================
+# PRODUCT IMAGE ADMIN
+# =========================================
+
 @admin.register(ProductImage)
 class ProductImageAdmin(admin.ModelAdmin):
 
