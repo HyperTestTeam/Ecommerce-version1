@@ -1,0 +1,16 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# SSL certificates
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+myvenv/
+venv/
+
+# Database
+db.sqlite3
