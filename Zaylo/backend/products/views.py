@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from .models import Product, ProductImage
-from .serializers import ProductSerializer, ProductImageSerializer
+from .serializer import ProductSerializer, ProductImageSerializer
 
 
 # GET all products + POST new product
