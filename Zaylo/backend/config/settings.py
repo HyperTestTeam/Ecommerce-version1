@@ -27,11 +27,15 @@ SECRET_KEY = os.getenv(
     "django-insecure-change-this-key-before-production"
 )
 
-DEBUG = os.getenv("DEBUG", "True").lower() == "true"
+DEBUG = os.getenv(
+    "DEBUG",
+    "False" if os.getenv("RENDER") else "True",
+).lower() == "true"
 
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
+    ".onrender.com",
 ]
 
 RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME")
@@ -116,26 +120,34 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 
 # ==========================================
-# DATABASE - AIVEN MYSQL
+# DATABASE - AIVEN MYSQL (WITH SQLITE FALLBACK)
 # ==========================================
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
+DB_NAME = os.getenv("DB_NAME")
+DB_HOST = os.getenv("DB_HOST")
 
-        "NAME": os.getenv("DB_NAME"),
-        "USER": os.getenv("DB_USER"),
-        "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": os.getenv("DB_HOST"),
-        "PORT": os.getenv("DB_PORT"),
-
-        "OPTIONS": {
-            "ssl": {}
-        },
-
-        "CONN_MAX_AGE": 60,
+if DB_NAME and DB_HOST:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": DB_NAME,
+            "USER": os.getenv("DB_USER", ""),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            "HOST": DB_HOST,
+            "PORT": os.getenv("DB_PORT") or "3306",
+            "OPTIONS": {
+                "ssl": {}
+            },
+            "CONN_MAX_AGE": 60,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # ==========================================

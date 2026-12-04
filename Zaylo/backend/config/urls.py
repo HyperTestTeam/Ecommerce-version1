@@ -16,9 +16,18 @@ Including another URLconf
 """
 
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, include
 
+
+def health_check(_request):
+    """Basic health/root endpoint for deployment checks."""
+    return JsonResponse({"status": "ok", "service": "Zaylo Backend API"})
+
+
 urlpatterns = [
+    path("", health_check, name="health-check"),
+
     # Django Admin
     path("admin/", admin.site.urls),
 
