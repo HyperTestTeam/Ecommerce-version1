@@ -29,7 +29,7 @@ SECRET_KEY = os.getenv(
 
 DEBUG = os.getenv(
     "DEBUG",
-    "False" if os.getenv("RENDER") else "True",
+    "False" if os.getenv("RENDER") else "True"
 ).lower() == "true"
 
 ALLOWED_HOSTS = [
@@ -39,13 +39,17 @@ ALLOWED_HOSTS = [
 ]
 
 RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
-EXTRA_ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS")
+EXTRA_ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "")
+
 if EXTRA_ALLOWED_HOSTS:
     ALLOWED_HOSTS.extend(
-        host.strip() for host in EXTRA_ALLOWED_HOSTS.split(",") if host.strip()
+        host.strip()
+        for host in EXTRA_ALLOWED_HOSTS.split(",")
+        if host.strip()
     )
 
 
@@ -54,6 +58,7 @@ if EXTRA_ALLOWED_HOSTS:
 # ==========================================
 
 INSTALLED_APPS = [
+
     # Django applications
     "django.contrib.admin",
     "django.contrib.auth",
@@ -77,11 +82,15 @@ INSTALLED_APPS = [
 # ==========================================
 
 MIDDLEWARE = [
+
     "django.middleware.security.SecurityMiddleware",
+
+    # Static file serving
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
 
+    # CORS
     "corsheaders.middleware.CorsMiddleware",
 
     "django.middleware.common.CommonMiddleware",
@@ -101,9 +110,16 @@ MIDDLEWARE = [
 # ==========================================
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
 ]
+
+# Allow credentials when required
+CORS_ALLOW_CREDENTIALS = True
 
 
 # ==========================================
@@ -118,53 +134,84 @@ ROOT_URLCONF = "config.urls"
 # ==========================================
 
 TEMPLATES = [
+
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
+
         "DIRS": [],
+
         "APP_DIRS": True,
+
         "OPTIONS": {
             "context_processors": [
+
                 "django.template.context_processors.request",
+
                 "django.contrib.auth.context_processors.auth",
+
                 "django.contrib.messages.context_processors.messages",
+
             ],
         },
     },
 ]
 
 
+# ==========================================
+# WSGI CONFIGURATION
+# ==========================================
 
 WSGI_APPLICATION = "config.wsgi.application"
 
 
 # ==========================================
-# DATABASE - AIVEN MYSQL (WITH SQLITE FALLBACK)
+# DATABASE CONFIGURATION
+# AIVEN MYSQL + SQLITE FALLBACK
 # ==========================================
 
 DB_NAME = os.getenv("DB_NAME")
 DB_HOST = os.getenv("DB_HOST")
 
 if DB_NAME and DB_HOST:
+
     DATABASES = {
+
         "default": {
+
             "ENGINE": "django.db.backends.mysql",
+
             "NAME": DB_NAME,
+
             "USER": os.getenv("DB_USER", ""),
+
             "PASSWORD": os.getenv("DB_PASSWORD", ""),
+
             "HOST": DB_HOST,
+
             "PORT": os.getenv("DB_PORT") or "3306",
+
             "OPTIONS": {
                 "ssl": {}
             },
+
             "CONN_MAX_AGE": 60,
+
         }
+
     }
+
 else:
+
     DATABASES = {
+
         "default": {
+
             "ENGINE": "django.db.backends.sqlite3",
+
             "NAME": BASE_DIR / "db.sqlite3",
+
         }
+
     }
 
 
@@ -173,36 +220,45 @@ else:
 # ==========================================
 
 AUTH_PASSWORD_VALIDATORS = [
+
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
+
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
+
     {
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
+
     {
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
+
 ]
 
 
 # ==========================================
 # REST FRAMEWORK
+# JWT AUTHENTICATION
 # ==========================================
 
 REST_FRAMEWORK = {
+
     "DEFAULT_AUTHENTICATION_CLASSES": [
+
         "rest_framework_simplejwt.authentication.JWTAuthentication",
+
     ],
 
-    # Public GET access can be configured per API.
-    # Protect admin create/update/delete operations
-    # using permission_classes in the respective views.
     "DEFAULT_PERMISSION_CLASSES": [
+
         "rest_framework.permissions.AllowAny",
+
     ],
+
 }
 
 
@@ -220,14 +276,33 @@ USE_TZ = True
 
 
 # ==========================================
-# STATIC FILES
+# STATIC FILE CONFIGURATION
 # ==========================================
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+
+    "default": {
+
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+
+    },
+
+    "staticfiles": {
+
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+
+    },
+
+}
 
 
 # ==========================================
-# MEDIA FILES - PRODUCT IMAGES
+# MEDIA FILES
+# PRODUCT IMAGES
 # ==========================================
 
 MEDIA_URL = "/media/"
@@ -236,27 +311,11 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 
 # ==========================================
-# EMAIL CONFIGURATION - TEMPORARY
+# EMAIL CONFIGURATION
+# TEMPORARY CONSOLE EMAIL
 # ==========================================
-
-# Gmail SMTP will be configured later.
-# Currently emails are printed in the terminal.
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-
-
-# ==========================================
-# CORS CONFIGURATION
-# ==========================================
-
-CORS_ALLOWED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ALLOWED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
-    ).split(",")
-    if origin.strip()
-]
 
 
 # ==========================================
