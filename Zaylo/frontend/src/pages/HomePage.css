@@ -1,0 +1,762 @@
+
+/* =====================================
+   ZAYLO HOME PAGE
+   MINT + SOFT VIOLET + WHITE
+===================================== */
+
+.zaylo-home {
+  --mint: #10b981;
+  --mint-dark: #047857;
+  --mint-light: #e8fff7;
+  --mint-soft: #c8fceb;
+
+  --violet: #8b5cf6;
+  --violet-light: #f5edff;
+  --violet-soft: #e9d5ff;
+
+  width: 100%;
+  min-height: 100vh;
+  background: #ffffff;
+  color: #20232b;
+  font-family: inherit;
+  overflow-x: hidden;
+}
+
+.zaylo-home button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.zaylo-home a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* NAVBAR */
+
+.zaylo-navbar {
+  min-height: 78px;
+  width: 100%;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  background: #ffffff;
+  border-bottom: 1px solid #edf0f2;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.zaylo-logo {
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  color: #20232b;
+  white-space: nowrap;
+}
+
+.zaylo-logo span {
+  color: var(--mint);
+}
+
+.zaylo-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.zaylo-nav-links a {
+  font-size: 14px;
+  font-weight: 600;
+  color: #555b65;
+  transition: 0.25s;
+}
+
+.zaylo-nav-links a:hover,
+.zaylo-nav-links a.active {
+  color: var(--mint-dark);
+}
+
+.zaylo-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.nav-icon {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: #343a40;
+  display: grid;
+  place-items: center;
+}
+
+.nav-icon svg {
+  width: 19px;
+}
+
+.nav-icon:hover {
+  color: var(--mint-dark);
+}
+
+.nav-login,
+.nav-register {
+  padding: 10px 17px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.25s;
+}
+
+.nav-login {
+  background: white;
+  border: 1px solid #dfe5e3;
+  color: #333;
+}
+
+.nav-register {
+  background: var(--mint);
+  border: 1px solid var(--mint);
+  color: white;
+}
+
+.nav-register:hover {
+  background: var(--mint-dark);
+}
+
+.zaylo-user-menu {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--mint-light);
+  color: var(--mint-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.zaylo-user-menu button {
+  border: none;
+  background: transparent;
+  color: var(--mint-dark);
+  display: flex;
+  align-items: center;
+}
+
+/* WELCOME BAR */
+
+.zaylo-welcome-bar {
+  min-height: 38px;
+  padding: 8px 15px;
+  background: var(--mint-light);
+  color: var(--mint-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* HERO */
+
+.zaylo-home-hero {
+  min-height: 560px;
+  padding: 75px 9%;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 45px;
+  background:
+    radial-gradient(circle at 85% 20%, #f1eaff 0, transparent 32%),
+    linear-gradient(110deg, #ffffff 50%, #f5fff9 100%);
+}
+
+.zaylo-hero-content {
+  max-width: 600px;
+}
+
+.zaylo-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--mint-light);
+  color: var(--mint-dark);
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.zaylo-hero-content h1 {
+  margin: 25px 0 18px;
+  font-size: clamp(44px, 5.3vw, 72px);
+  line-height: 1.08;
+  letter-spacing: -3px;
+  font-weight: 900;
+  color: #20232b;
+}
+
+.zaylo-hero-content h1 span {
+  color: var(--mint);
+}
+
+.zaylo-hero-content > p {
+  max-width: 470px;
+  color: #707780;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.zaylo-hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 30px;
+}
+
+.zaylo-primary-btn,
+.zaylo-outline-btn {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 13px;
+  transition: 0.25s;
+}
+
+.zaylo-primary-btn {
+  background: var(--mint);
+  color: white;
+  border: 1px solid var(--mint);
+}
+
+.zaylo-primary-btn:hover {
+  background: var(--mint-dark);
+  transform: translateY(-2px);
+}
+
+.zaylo-outline-btn {
+  background: white;
+  border: 1px solid #dce5e0;
+  color: #333;
+}
+
+.zaylo-outline-btn:hover {
+  border-color: var(--violet);
+  color: var(--violet);
+}
+
+.zaylo-hero-info {
+  display: flex;
+  gap: 38px;
+  margin-top: 45px;
+}
+
+.zaylo-hero-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.zaylo-hero-info strong {
+  font-size: 20px;
+  color: #242831;
+}
+
+.zaylo-hero-info span {
+  font-size: 12px;
+  color: #858b92;
+}
+
+/* HERO VISUAL */
+
+.zaylo-hero-visual {
+  min-height: 390px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.zaylo-hero-circle {
+  width: min(350px, 85%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #c8fceb, #e9d5ff);
+  display: grid;
+  place-items: center;
+}
+
+.zaylo-fashion-placeholder {
+  width: 75%;
+  height: 75%;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--mint-dark);
+}
+
+.zaylo-fashion-placeholder h2 {
+  margin: 14px 0 3px;
+  font-size: 34px;
+  letter-spacing: 5px;
+}
+
+.zaylo-fashion-placeholder span {
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+.zaylo-floating-label {
+  position: absolute;
+  bottom: 48px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  padding: 15px 20px;
+  border-radius: 13px;
+  box-shadow: 0 12px 35px rgba(40, 50, 45, 0.12);
+  color: var(--violet);
+}
+
+.zaylo-floating-label div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zaylo-floating-label strong {
+  color: #282d35;
+  font-size: 13px;
+}
+
+.zaylo-floating-label span {
+  font-size: 11px;
+  color: #858b92;
+}
+
+.zaylo-floating-tag {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background: white;
+  color: var(--mint-dark);
+  border-radius: 30px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 25px rgba(40, 50, 45, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* BENEFITS */
+
+.zaylo-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  padding: 30px 9%;
+  border-top: 1px solid #edf0f2;
+  border-bottom: 1px solid #edf0f2;
+  background: #fff;
+}
+
+.zaylo-benefit-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.zaylo-benefit-item > svg {
+  width: 26px;
+  height: 26px;
+  color: var(--mint);
+}
+
+.zaylo-benefit-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.zaylo-benefit-item strong {
+  font-size: 13px;
+  color: #303640;
+}
+
+.zaylo-benefit-item span {
+  font-size: 11px;
+  color: #858b92;
+}
+
+/* SECTION HEADING */
+
+.zaylo-category-section {
+  padding: 85px 9%;
+}
+
+.zaylo-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 30px;
+  gap: 20px;
+}
+
+.zaylo-section-heading > div > span,
+.trending-content > span {
+  color: var(--mint-dark);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.zaylo-section-heading h2,
+.trending-content h2 {
+  margin: 10px 0;
+  font-size: 34px;
+  color: #222831;
+  letter-spacing: -1px;
+}
+
+.zaylo-section-heading p,
+.trending-content p {
+  color: #7c838b;
+  font-size: 13px;
+}
+
+.zaylo-section-heading > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: var(--mint-dark);
+  font-weight: 700;
+}
+
+/* CATEGORY CARDS */
+
+.zaylo-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.zaylo-category-card {
+  min-height: 330px;
+  border: none;
+  border-radius: 15px;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  transition: 0.3s;
+  overflow: hidden;
+  position: relative;
+}
+
+.zaylo-category-card:hover {
+  transform: translateY(-6px);
+}
+
+.women-category {
+  background: linear-gradient(145deg, #f5edff, #e9d5ff);
+}
+
+.men-category {
+  background: linear-gradient(145deg, #e8fff7, #c8fceb);
+}
+
+.accessories-category {
+  background: linear-gradient(145deg, #fff3e8, #ffe0cf);
+}
+
+.category-number {
+  font-size: 13px;
+  font-weight: 800;
+  color: rgba(40, 45, 50, 0.55);
+}
+
+.category-card-bottom h3 {
+  font-size: 27px;
+  margin: 0 0 7px;
+  color: #292e36;
+}
+
+.category-card-bottom p {
+  margin: 0;
+  font-size: 12px;
+  color: #666d75;
+}
+
+.category-arrow {
+  width: 40px;
+  height: 40px;
+  margin-top: 20px;
+  background: white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--mint-dark);
+}
+
+/* TRENDING */
+
+.zaylo-trending-section {
+  margin: 0 9% 85px;
+  padding: 55px;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #e8fff7, #f5edff);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.trending-content {
+  max-width: 500px;
+}
+
+.trending-content .zaylo-primary-btn {
+  margin-top: 17px;
+}
+
+.trending-decoration {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.65);
+  color: var(--violet);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.trending-decoration span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* FOOTER */
+
+.zaylo-home-footer {
+  padding: 55px 9% 20px;
+  background: #f8faf9;
+  border-top: 1px solid #edf0f2;
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 50px;
+  padding-bottom: 40px;
+}
+
+.footer-main > div:first-child p {
+  max-width: 280px;
+  color: #7c838b;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.footer-links strong {
+  margin-bottom: 5px;
+  color: #282d35;
+  font-size: 14px;
+}
+
+.footer-links a {
+  color: #747b83;
+  font-size: 12px;
+}
+
+.footer-links a:hover {
+  color: var(--mint-dark);
+}
+
+.footer-bottom {
+  padding-top: 20px;
+  border-top: 1px solid #e6eae8;
+  text-align: center;
+  color: #92989e;
+  font-size: 11px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .zaylo-navbar {
+    padding: 15px 4%;
+    flex-wrap: wrap;
+  }
+
+  .zaylo-nav-links {
+    gap: 17px;
+  }
+
+  .zaylo-home-hero {
+    padding: 65px 6%;
+  }
+
+  .zaylo-category-section {
+    padding: 65px 6%;
+  }
+
+  .zaylo-benefits {
+    padding: 25px 5%;
+  }
+}
+
+@media (max-width: 760px) {
+  .zaylo-navbar {
+    justify-content: space-between;
+  }
+
+  .zaylo-nav-links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    padding: 10px 0;
+  }
+
+  .zaylo-nav-links a {
+    white-space: nowrap;
+  }
+
+  .zaylo-nav-actions {
+    gap: 5px;
+  }
+
+  .nav-icon {
+    display: none;
+  }
+
+  .nav-login,
+  .nav-register {
+    padding: 9px 11px;
+  }
+
+  .zaylo-home-hero {
+    grid-template-columns: 1fr;
+    padding: 55px 6%;
+    gap: 25px;
+  }
+
+  .zaylo-hero-content h1 {
+    font-size: 49px;
+  }
+
+  .zaylo-hero-visual {
+    min-height: 330px;
+  }
+
+  .zaylo-benefits {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .zaylo-benefit-item {
+    justify-content: flex-start;
+  }
+
+  .zaylo-category-section {
+    padding: 55px 6%;
+  }
+
+  .zaylo-category-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .zaylo-category-card {
+    min-height: 250px;
+  }
+
+  .zaylo-trending-section {
+    margin: 0 6% 55px;
+    padding: 35px 25px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .trending-decoration {
+    width: 150px;
+    height: 150px;
+    align-self: center;
+  }
+
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+
+  .footer-main > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  .zaylo-logo {
+    font-size: 24px;
+  }
+
+  .zaylo-user-menu {
+    font-size: 11px;
+    padding: 7px;
+  }
+
+  .zaylo-hero-content h1 {
+    font-size: 41px;
+    letter-spacing: -2px;
+  }
+
+  .zaylo-hero-info {
+    gap: 22px;
+  }
+
+  .zaylo-section-heading h2,
+  .trending-content h2 {
+    font-size: 28px;
+  }
+
+  .zaylo-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .footer-main {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-main > div:first-child {
+    grid-column: auto;
+  }
+}

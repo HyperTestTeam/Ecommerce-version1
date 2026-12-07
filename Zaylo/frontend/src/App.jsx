@@ -1,16 +1,293 @@
 
-import { Routes, Route } from "react-router-dom";
+import React, { useState } from "react";
 
-import LandingPage from "./pages/landingpage";
-import ShopAll from "./pages/ShopAll";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+} from "react-router-dom";
+
+// Pages
+import LandingPage from "./pages/landingpage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import SignupPage from "./pages/SignupPage.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import ShopAll from "./pages/ShopAll.jsx";
+import AdminDashboard from "./pages/AdminDashboard.jsx";
+import HelpCenter from "./pages/HelpCenter.jsx";
+
+
+function AppContent() {
+
+  const navigate = useNavigate();
+
+  // =====================================
+  // RESTORE USER SESSION
+  // =====================================
+
+  const [user, setUser] = useState(() => {
+
+    try {
+
+      const savedUser = sessionStorage.getItem("zaylo_session");
+
+      if (!savedUser) return null;
+
+      const parsedUser = JSON.parse(savedUser);
+
+      if (
+        !parsedUser ||
+        !parsedUser.id ||
+        !parsedUser.email ||
+        !["admin", "customer"].includes(parsedUser.role)
+      ) {
+
+        sessionStorage.removeItem("zaylo_session");
+
+        return null;
+      }
+
+      return parsedUser;
+
+    } catch {
+
+      sessionStorage.removeItem("zaylo_session");
+
+      return null;
+    }
+  });
+
+
+  // =====================================
+  // BACKEND LOGIN SUCCESS HANDLER
+  // =====================================
+
+  const handleSignin = (loggedInUser) => {
+
+    if (
+      !loggedInUser ||
+      !loggedInUser.id ||
+      !loggedInUser.email ||
+      !["admin", "customer"].includes(loggedInUser.role)
+    ) {
+
+      throw new Error("Invalid login response from server.");
+    }
+
+    const authenticatedUser = {
+
+      id: loggedInUser.id,
+
+      name: loggedInUser.name,
+
+      email: loggedInUser.email,
+
+      role: loggedInUser.role,
+    };
+
+    // Store user in React state
+    setUser(authenticatedUser);
+
+    // Store user session
+    sessionStorage.setItem(
+      "zaylo_session",
+      JSON.stringify(authenticatedUser)
+    );
+
+    // Store JWT tokens returned by Django
+    if (loggedInUser.access) {
+
+      sessionStorage.setItem(
+        "zaylo_access_token",
+        loggedInUser.access
+      );
+    }
+
+    if (loggedInUser.refresh) {
+
+      sessionStorage.setItem(
+        "zaylo_refresh_token",
+        loggedInUser.refresh
+      );
+    }
+  };
+
+
+  // =====================================
+  // LOGOUT HANDLER
+  // =====================================
+
+  const handleLogout = () => {
+
+    setUser(null);
+
+    sessionStorage.removeItem("zaylo_session");
+
+    sessionStorage.removeItem("zaylo_access_token");
+
+    sessionStorage.removeItem("zaylo_refresh_token");
+
+    navigate("/", { replace: true });
+  };
+
+
+  // =====================================
+  // APPLICATION ROUTES
+  // =====================================
+
+  return (
+
+    <div className="app-shell">
+
+      <Routes>
+
+        {/* LANDING PAGE */}
+
+        <Route
+          path="/"
+          element={<LandingPage />}
+        />
+
+
+        {/* LOGIN PAGE */}
+
+        <Route
+          path="/login"
+          element={
+
+            user ? (
+
+              <Navigate
+                to={user.role === "admin" ? "/admin" : "/home"}
+                replace
+              />
+
+            ) : (
+
+              <LoginPage
+                onSignin={handleSignin}
+                onBack={() => navigate("/")}
+              />
+
+            )
+          }
+        />
+
+
+        {/* SIGNUP PAGE */}
+
+        <Route
+          path="/signup"
+          element={
+
+            user ? (
+
+              <Navigate
+                to={user.role === "admin" ? "/admin" : "/home"}
+                replace
+              />
+
+            ) : (
+
+              <SignupPage
+                onBack={() => navigate("/")}
+              />
+
+            )
+          }
+        />
+
+
+        {/* CUSTOMER HOME PAGE */}
+
+        <Route
+          path="/home"
+          element={
+
+            user?.role === "customer" ? (
+
+              <HomePage
+                user={user}
+                onLogout={handleLogout}
+              />
+
+            ) : user?.role === "admin" ? (
+
+              <Navigate to="/admin" replace />
+
+            ) : (
+
+              <Navigate to="/login" replace />
+
+            )
+          }
+        />
+
+
+        {/* SHOP ALL */}
+
+        <Route
+          path="/shop"
+          element={<ShopAll />}
+        />
+
+
+        {/* HELP CENTER */}
+
+        <Route
+          path="/help-center"
+          element={<HelpCenter />}
+        />
+
+
+        {/* ADMIN DASHBOARD */}
+
+        <Route
+          path="/admin"
+          element={
+
+            user?.role === "admin" ? (
+
+              <AdminDashboard
+                user={user}
+                onLogout={handleLogout}
+              />
+
+            ) : user?.role === "customer" ? (
+
+              <Navigate to="/home" replace />
+
+            ) : (
+
+              <Navigate to="/login" replace />
+
+            )
+          }
+        />
+
+
+        {/* INVALID ROUTE */}
+
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+
+      </Routes>
+
+    </div>
+  );
+}
+
+
+// =====================================
+// MAIN APP
+// =====================================
 
 function App() {
-  return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/shop-all" element={<ShopAll />} />
-    </Routes>
-  );
+
+  return <AppContent />;
 }
 
 export default App;

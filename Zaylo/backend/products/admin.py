@@ -1,5 +1,6 @@
 
 from django.contrib import admin
+from django.core.exceptions import ValidationError
 
 from .models import (
     Product,
@@ -19,6 +20,11 @@ class ProductImageInline(admin.TabularInline):
 
     model = ProductImage
     extra = 3
+    min_num = 3
+    max_num = 6
+    validate_min = True
+    validate_max = True
+
     fields = ("image",)
 
     verbose_name = "Product Image"
@@ -51,6 +57,8 @@ class BaseProductAdmin(admin.ModelAdmin):
         "brand",
         "category",
     )
+
+    list_per_page = 20
 
     readonly_fields = (
         "discount_percentage",

@@ -1,0 +1,1295 @@
+
+/* =========================================
+   ZAYLO - ADMIN DASHBOARD
+   Clean Green + White Admin Workspace
+========================================= */
+
+.admin-shell {
+  min-height: 100vh;
+  background: #f5f7f3;
+  font-family: "Manrope", sans-serif;
+}
+
+/* TOP HEADER */
+
+.admin-top {
+  height: 76px;
+  background: #102e22;
+  color: #fff;
+  padding: 0 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff16;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.admin-brand > span {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #b9cdbb;
+  border-left: 1px solid #ffffff30;
+  padding: 7px 0 7px 17px;
+}
+
+.admin-top-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10px;
+}
+
+.admin-secure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #c1d4c2;
+}
+
+.admin-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #dce9d5;
+  color: #1a472e;
+  font-weight: 800;
+}
+
+.admin-top-right > b {
+  font-size: 10px;
+}
+
+.light-logout {
+  background: #ffffff12;
+  border-color: #ffffff35;
+  color: #fff;
+}
+
+/* MAIN LAYOUT */
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  min-height: calc(100vh - 76px);
+}
+
+/* SIDEBAR */
+
+.admin-sidebar {
+  background: #fff;
+  border-right: 1px solid #e6ebe4;
+  padding: 27px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-side-title {
+  font-size: 9px;
+  letter-spacing: 1.8px;
+  color: #9aa59a;
+  font-weight: 800;
+  padding: 8px 12px 15px;
+}
+
+.admin-link {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #637468;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 11px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-link:hover {
+  background: #f3f7f1;
+  color: #205d39;
+}
+
+.admin-link svg:last-child {
+  margin-left: auto;
+}
+
+.admin-link.active {
+  background: #eaf1e6;
+  color: #205d39;
+  font-weight: 800;
+}
+
+.admin-side-bottom {
+  margin-top: auto;
+  border-top: 1px solid #edf0eb;
+  padding: 18px 7px 4px;
+  color: #849187;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-live-dot,
+.health-foot i {
+  width: 7px;
+  height: 7px;
+  background: #60a66e;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* MAIN CONTENT */
+
+.admin-main {
+  padding: 37px 4%;
+  max-width: 1500px;
+  width: 100%;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.admin-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 27px;
+  gap: 15px;
+}
+
+.eyebrow {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #8a9a8b;
+  font-weight: 800;
+}
+
+.admin-heading h1 {
+  font-size: 30px;
+  font-weight: 800;
+  color: #183e2a;
+  margin: 7px 0;
+}
+
+.admin-heading p {
+  font-size: 11px;
+  color: #879388;
+  margin: 0;
+}
+
+.date-pill {
+  background: #fff;
+  border: 1px solid #e6ebe4;
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 10px;
+  color: #617765;
+  white-space: nowrap;
+}
+
+/* STATISTICS */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #e7ece5;
+  border-radius: 11px;
+  padding: 18px;
+  transition: 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px #183e2a0b;
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: #78867a;
+  gap: 8px;
+}
+
+.stat-top i {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #edf3e9;
+  color: #4d8057;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+}
+
+.stat-card > strong {
+  display: block;
+  font-size: 29px;
+  font-weight: 800;
+  color: #1b4d30;
+  margin: 14px 0 8px;
+}
+
+.stat-card > small {
+  font-size: 9px;
+  color: #839085;
+}
+
+.stat-card > small span {
+  color: #4b9a63;
+}
+
+/* DASHBOARD PANELS */
+
+.admin-panels {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 15px;
+  margin-top: 16px;
+}
+
+.admin-panel {
+  background: #fff;
+  border: 1px solid #e7ece5;
+  border-radius: 11px;
+  padding: 21px;
+  min-width: 0;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+.panel-heading h2,
+.admin-panel > h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #264b32;
+  margin: 5px 0;
+}
+
+.panel-heading button {
+  border: 0;
+  background: transparent;
+  color: #36734b;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.request-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 0;
+  border-top: 1px solid #eff2ed;
+}
+
+.request-icon {
+  width: 33px;
+  height: 33px;
+  border-radius: 8px;
+  background: #f0f4ed;
+  color: #65856a;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.request-item > div {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.request-item b {
+  font-size: 10px;
+  color: #425846;
+  overflow-wrap: anywhere;
+}
+
+.request-item small {
+  font-size: 9px;
+  color: #99a399;
+}
+
+.status-pill {
+  font-size: 8px;
+  font-weight: 800;
+  color: #98743b;
+  background: #f8f1e3;
+  padding: 6px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.panel-muted {
+  font-size: 10px;
+  color: #8a968c;
+  line-height: 1.7;
+}
+
+/* STORE HEALTH */
+
+.store-health h2 {
+  font-size: 24px;
+  font-weight: 800;
+  color: #285339;
+  margin: 15px 0 6px;
+}
+
+.store-health p {
+  font-size: 10px;
+  color: #8a968c;
+  line-height: 1.7;
+}
+
+.health-meter {
+  height: 7px;
+  border-radius: 20px;
+  background: #edf1eb;
+  margin: 28px 0 12px;
+  overflow: hidden;
+}
+
+.health-meter span {
+  display: block;
+  width: 91%;
+  height: 100%;
+  background: #78a67a;
+  border-radius: 20px;
+}
+
+.health-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: #849187;
+}
+
+.health-foot b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #4b7952;
+}
+
+/* FULL WIDTH PANELS */
+
+.full-panel {
+  max-width: 950px;
+}
+
+.full-panel .request-item {
+  padding: 16px 0;
+}
+
+/* ADD PRODUCT BUTTON */
+
+.add-product {
+  border: 0;
+  border-radius: 7px;
+  background: #155638;
+  color: white;
+  padding: 9px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.add-product:hover {
+  background: #0d422a;
+}
+
+/* PRODUCT COUNT */
+
+.product-count {
+  margin-top: 25px;
+  padding: 25px;
+  background: #f2f6ef;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: #55805b;
+}
+
+.product-count b {
+  font-size: 30px;
+  font-weight: 800;
+  color: #1d4b30;
+}
+
+.product-count span {
+  font-size: 11px;
+  color: #758477;
+}
+
+/* CATEGORY LIST */
+
+.admin-category-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.admin-category-list > div {
+  padding: 13px;
+  background: #f7f9f5;
+  border: 1px solid #edf1ea;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-category-list span {
+  font-size: 9px;
+  color: #9aaa98;
+}
+
+.admin-category-list b {
+  font-size: 11px;
+  flex: 1;
+}
+
+.admin-category-list small {
+  font-size: 9px;
+  color: #4b895a;
+}
+
+/* MOBILE MENU BUTTON */
+
+.mobile-menu-btn {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+}
+
+/* RESPONSIVE - TABLET */
+
+@media (max-width: 1050px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-main {
+    padding: 30px 3%;
+  }
+}
+
+/* RESPONSIVE - MOBILE */
+
+@media (max-width: 700px) {
+  .admin-top {
+    height: 65px;
+    padding: 0 4%;
+  }
+
+  .admin-brand {
+    gap: 8px;
+  }
+
+  .admin-brand > span {
+    font-size: 7px;
+    padding-left: 9px;
+  }
+
+  .admin-secure {
+    display: none;
+  }
+
+  .admin-top-right {
+    gap: 8px;
+  }
+
+  .admin-top-right > b {
+    display: none;
+  }
+
+  .admin-layout {
+    display: block;
+    min-height: calc(100vh - 65px);
+  }
+
+  .admin-sidebar {
+    display: none;
+    position: absolute;
+    z-index: 50;
+    left: 0;
+    top: 65px;
+    width: 245px;
+    min-height: calc(100vh - 65px);
+    box-shadow: 8px 10px 25px #00000015;
+  }
+
+  .admin-sidebar.menu-open {
+    display: flex;
+  }
+
+  .mobile-menu-btn {
+    display: grid;
+    place-items: center;
+  }
+
+  .admin-main {
+    padding: 25px 4%;
+  }
+
+  .admin-heading {
+    align-items: flex-start;
+  }
+
+  .admin-heading h1 {
+    font-size: 25px;
+  }
+
+  .date-pill {
+    font-size: 9px;
+    padding: 8px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .stat-card {
+    padding: 13px;
+  }
+
+  .stat-card > strong {
+    font-size: 23px;
+  }
+
+  .admin-panel {
+    padding: 16px;
+  }
+
+  .admin-category-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 400px) {
+  .admin-brand > span {
+    display: none;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-heading {
+    flex-direction: column;
+  }
+
+  .request-item {
+    gap: 7px;
+  }
+
+  .status-pill {
+    font-size: 7px;
+  }
+}
+
+/* =========================================
+   ZAYLO ADMIN - LANDING PAGE MATCHING THEME
+   NEON MINT + SOFT VIOLET
+========================================= */
+
+.admin-shell {
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #E8FFF7 0%,
+    #FFFFFF 50%,
+    #F5EDFF 100%
+  );
+}
+
+/* MAIN BACKGROUND */
+
+.admin-layout {
+  background: transparent;
+}
+
+.admin-main {
+  background: transparent;
+}
+
+/* ADMIN HEADER */
+
+.admin-top {
+  background: linear-gradient(
+    110deg,
+    #064E3B 0%,
+    #047857 55%,
+    #6D28D9 100%
+  );
+  border-bottom: 1px solid rgba(255,255,255,0.25);
+}
+
+/* SIDEBAR */
+
+.admin-sidebar {
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(14px);
+  border-right: 1px solid rgba(16,185,129,0.15);
+}
+
+/* SIDEBAR LINKS */
+
+.admin-link {
+  color: #52675A;
+}
+
+.admin-link:hover,
+.admin-link.active {
+  background: linear-gradient(
+    110deg,
+    #C8FCEB,
+    #F5EDFF
+  );
+  color: #064E3B;
+}
+
+/* ADMIN HEADING */
+
+.admin-heading h1 {
+  color: #064E3B;
+}
+
+.admin-heading p {
+  color: #64776B;
+}
+
+.eyebrow {
+  color: #047857;
+}
+
+/* STAT CARDS */
+
+.stat-card,
+.admin-panel {
+  background: rgba(255,255,255,0.88);
+  border: 1px solid rgba(16,185,129,0.15);
+  box-shadow: 0 8px 28px rgba(16,78,59,0.05);
+  backdrop-filter: blur(12px);
+}
+
+.stat-card:hover,
+.admin-panel:hover {
+  border-color: rgba(139,92,246,0.3);
+  box-shadow: 0 12px 30px rgba(139,92,246,0.09);
+}
+
+/* STAT TEXT */
+
+.stat-card > strong {
+  color: #064E3B;
+}
+
+.stat-top i {
+  background: #E8FFF7;
+  color: #047857;
+}
+
+/* PANELS */
+
+.panel-heading h2,
+.admin-panel > h2,
+.store-health h2 {
+  color: #064E3B;
+}
+
+/* DATE PILL */
+
+.date-pill {
+  background: rgba(255,255,255,0.85);
+  border-color: #D9EDE4;
+  color: #047857;
+}
+
+/* STORE HEALTH */
+
+.health-meter {
+  background: #E8FFF7;
+}
+
+.health-meter span {
+  background: linear-gradient(
+    90deg,
+    #10B981,
+    #8B5CF6
+  );
+}
+
+/* CATEGORY CARDS */
+
+.admin-category-list > div {
+  background: linear-gradient(
+    135deg,
+    #E8FFF7,
+    #FFFFFF,
+    #F5EDFF
+  );
+  border-color: #E1EDE6;
+}
+
+/* BUTTONS */
+
+.add-product {
+  background: linear-gradient(
+    110deg,
+    #10B981,
+    #047857
+  );
+  color: #FFFFFF;
+  border: 0;
+}
+
+.add-product:hover {
+  background: linear-gradient(
+    110deg,
+    #047857,
+    #6D28D9
+  );
+}
+
+/* PRODUCT COUNT */
+
+.product-count {
+  background: linear-gradient(
+    120deg,
+    #E8FFF7,
+    #F5EDFF
+  );
+}
+
+/* =========================================
+   ZAYLO ADMIN DASHBOARD
+   REFERENCE SCREENSHOT THEME
+   Navy + Green + Lavender Grey + White
+========================================= */
+
+.admin-shell,
+.admin-shell * {
+  box-sizing: border-box;
+}
+
+.admin-shell {
+  min-height: 100vh;
+  background: #f3f5fb !important;
+  color: #17243a !important;
+  font-family: "Manrope", sans-serif;
+}
+
+/* TOP HEADER */
+.admin-top {
+  min-height: 62px !important;
+  padding: 0 3.2% !important;
+  background: #f3f5fb !important;
+  color: #17243a !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+.admin-brand {
+  gap: 12px !important;
+}
+
+.admin-brand > span {
+  border-left: 1px solid #dce2ed !important;
+  color: #536178 !important;
+}
+
+.store-brand {
+  color: #10243a !important;
+}
+
+.store-brand-light {
+  color: #10243a !important;
+}
+
+.store-brand-light .store-brand-icon {
+  background: #d9f8ed !important;
+  color: #0b9d70 !important;
+}
+
+.admin-top-right {
+  color: #26354c !important;
+}
+
+.admin-secure {
+  color: #66758b !important;
+}
+
+.admin-avatar {
+  background: #d9f8ed !important;
+  color: #087c5b !important;
+}
+
+.admin-top-right > b {
+  color: #26354c !important;
+}
+
+.admin-top .light-logout {
+  background: #ffffff !important;
+  border: 1px solid #e1e6ef !important;
+  color: #26354c !important;
+}
+
+.admin-top .light-logout:hover {
+  background: #e9f8f2 !important;
+  border-color: #12b981 !important;
+  color: #087c5b !important;
+}
+
+.mobile-menu-btn {
+  color: #17243a !important;
+}
+
+/* MAIN LAYOUT */
+.admin-layout {
+  grid-template-columns: 225px minmax(0, 1fr) !important;
+  min-height: calc(100vh - 62px) !important;
+  gap: 0 !important;
+  padding: 0 2.5% 2.5% !important;
+}
+
+/* NAVY SIDEBAR */
+.admin-sidebar {
+  position: relative;
+  min-height: calc(100vh - 85px);
+  padding: 23px 13px !important;
+  background: #10243a !important;
+  border: 0 !important;
+  border-radius: 13px 0 0 13px;
+  box-shadow: 0 8px 28px rgba(16, 36, 58, 0.10);
+  gap: 7px !important;
+}
+
+.admin-side-title {
+  color: #8fa2b9 !important;
+  letter-spacing: 1.5px !important;
+}
+
+.admin-link {
+  min-height: 39px;
+  padding: 10px 11px !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #c0ccda !important;
+  font-size: 11px !important;
+  font-weight: 600;
+}
+
+.admin-link:hover {
+  background: #1b3852 !important;
+  color: #ffffff !important;
+}
+
+.admin-link.active {
+  background: #12b981 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(18, 185, 129, 0.22);
+}
+
+.admin-side-bottom {
+  border-top: 1px solid #2a4057 !important;
+  color: #a6b6c9 !important;
+}
+
+.admin-live-dot,
+.health-foot i {
+  background: #12c98b !important;
+}
+
+/* MAIN CONTENT */
+.admin-main {
+  width: 100%;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 23px 25px !important;
+  background: #f3f5fb !important;
+  border-radius: 0 13px 13px 0;
+}
+
+.admin-heading {
+  margin-bottom: 21px !important;
+}
+
+.eyebrow {
+  color: #8592a7 !important;
+  font-size: 9px !important;
+  letter-spacing: 1.2px !important;
+}
+
+.admin-heading h1 {
+  margin: 5px 0 !important;
+  color: #17243a !important;
+  font-size: 25px !important;
+  font-weight: 850 !important;
+}
+
+.admin-heading p {
+  color: #78869b !important;
+}
+
+.date-pill {
+  background: #ffffff !important;
+  border: 1px solid #e7eaf1 !important;
+  color: #536178 !important;
+  border-radius: 8px !important;
+}
+
+/* STAT CARDS */
+.stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.stat-card {
+  min-height: 115px;
+  padding: 15px !important;
+  border: 1px solid #e8ebf2 !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  box-shadow: 0 3px 12px rgba(28, 44, 70, 0.035);
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(28, 44, 70, 0.08);
+}
+
+.stat-top {
+  color: #6d7b90 !important;
+  font-size: 10px !important;
+  font-weight: 700;
+}
+
+.stat-top i {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px !important;
+}
+
+/* Different metric icon colors */
+.stat-card:nth-child(1) .stat-top i {
+  background: #d9f8ed !important;
+  color: #0bad7b !important;
+}
+
+.stat-card:nth-child(2) .stat-top i {
+  background: #eee5ff !important;
+  color: #8b5cf6 !important;
+}
+
+.stat-card:nth-child(3) .stat-top i {
+  background: #e0efff !important;
+  color: #3988e8 !important;
+}
+
+.stat-card:nth-child(4) .stat-top i {
+  background: #fff0dc !important;
+  color: #ed9b36 !important;
+}
+
+.stat-card > strong {
+  margin: 10px 0 5px !important;
+  color: #17243a !important;
+  font-size: 25px !important;
+  font-weight: 850 !important;
+}
+
+.stat-card > small {
+  color: #8793a6 !important;
+}
+
+/* WHITE DASHBOARD PANELS */
+.admin-panels {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) !important;
+  gap: 13px !important;
+  margin-top: 14px !important;
+}
+
+.admin-panel {
+  padding: 18px !important;
+  border: 1px solid #e8ebf2 !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  box-shadow: 0 3px 12px rgba(28, 44, 70, 0.035);
+}
+
+.panel-heading h2,
+.admin-panel > h2 {
+  color: #17243a !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+.panel-heading button {
+  color: #7655d9 !important;
+}
+
+.request-item {
+  border-top-color: #edf0f5 !important;
+}
+
+.request-icon {
+  background: #e5f1ff !important;
+  color: #4289db !important;
+}
+
+.request-item b {
+  color: #26354c !important;
+}
+
+.request-item small {
+  color: #8793a6 !important;
+}
+
+.status-pill {
+  background: #e7f8f0 !important;
+  color: #11956c !important;
+}
+
+.panel-muted {
+  color: #8793a6 !important;
+}
+
+/* STORE HEALTH */
+.store-health h2 {
+  color: #17243a !important;
+}
+
+.store-health p {
+  color: #78869b !important;
+}
+
+.health-meter {
+  background: #edf0f5 !important;
+}
+
+.health-meter span {
+  background: #12b981 !important;
+}
+
+.health-foot {
+  color: #78869b !important;
+}
+
+.health-foot b {
+  color: #11956c !important;
+}
+
+/* OTHER ADMIN PANELS */
+.full-panel {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.admin-category-list > div,
+.profile-panel > div {
+  background: #f7f8fc !important;
+  border-color: #e8ebf2 !important;
+}
+
+.admin-category-list b,
+.profile-panel b {
+  color: #26354c !important;
+}
+
+.admin-category-list small {
+  color: #11956c !important;
+}
+
+.add-product {
+  background: #12b981 !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+.add-product:hover {
+  background: #0b9e70 !important;
+}
+
+/* TABLET */
+@media (max-width: 1050px) {
+  .admin-layout {
+    grid-template-columns: 205px minmax(0, 1fr) !important;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .admin-panels {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+  .admin-top {
+    min-height: 65px !important;
+  }
+
+  .admin-layout {
+    display: block !important;
+    padding: 0 3% 3% !important;
+  }
+
+  .admin-sidebar {
+    position: absolute;
+    top: 65px;
+    left: 3%;
+    width: min(245px, 85vw);
+    min-height: calc(100vh - 65px);
+    border-radius: 12px;
+    z-index: 55;
+    display: none;
+  }
+
+  .admin-sidebar.menu-open {
+    display: flex;
+  }
+
+  .admin-main {
+    padding: 20px 3% !important;
+    border-radius: 12px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .admin-heading {
+    align-items: flex-start;
+  }
+
+  .admin-panel {
+    padding: 15px !important;
+  }
+
+  .profile-panel {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .stats-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .stat-card {
+    padding: 11px !important;
+  }
+
+  .stat-card > strong {
+    font-size: 20px !important;
+  }
+
+  .admin-heading h1 {
+    font-size: 22px !important;
+  }
+}
+/* =========================================
+   ZAYLO ADMIN DASHBOARD
+   SAME SHOP ALL PASTEL BACKGROUND
+========================================= */
+
+.admin-shell {
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(
+      ellipse at 0% 0%,
+      rgba(157, 244, 222, 0.55) 0%,
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 100% 5%,
+      rgba(215, 196, 255, 0.48) 0%,
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 10% 100%,
+      rgba(170, 238, 229, 0.35) 0%,
+      transparent 35%
+    ),
+    linear-gradient(
+      115deg,
+      #E5FAF5 0%,
+      #EAF6FC 48%,
+      #F1EAFE 100%
+    );
+
+  background-attachment: fixed;
+}
+
+/* MAIN DASHBOARD CONTENT */
+
+.admin-main {
+  background: transparent;
+}
+
+/* DASHBOARD PANELS */
+
+.admin-panel {
+  background: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(49, 75, 100, 0.08);
+}
+
+/* DASHBOARD STAT CARDS */
+
+.stats-grid > * {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(49, 75, 100, 0.08);
+}

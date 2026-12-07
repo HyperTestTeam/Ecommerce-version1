@@ -54,6 +54,7 @@ if EXTRA_ALLOWED_HOSTS:
 # ==========================================
 
 INSTALLED_APPS = [
+    # Django applications
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -62,10 +63,12 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     # Third-party applications
-    'rest_framework',
-    'corsheaders',
+    "rest_framework",
+    "corsheaders",
+
     # ZAYLO applications
     "products",
+    "users",
 ]
 
 
@@ -79,15 +82,29 @@ MIDDLEWARE = [
 
     "django.contrib.sessions.middleware.SessionMiddleware",
 
-    # CORS Middleware - Add this line
     "corsheaders.middleware.CorsMiddleware",
 
     "django.middleware.common.CommonMiddleware",
+
     "django.middleware.csrf.CsrfViewMiddleware",
+
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+
     "django.contrib.messages.middleware.MessageMiddleware",
+
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+
+# ==========================================
+# CORS CONFIGURATION
+# ==========================================
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
 
 # ==========================================
 # URL CONFIGURATION
@@ -114,6 +131,7 @@ TEMPLATES = [
         },
     },
 ]
+
 
 
 WSGI_APPLICATION = "config.wsgi.application"
@@ -171,6 +189,24 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # ==========================================
+# REST FRAMEWORK
+# ==========================================
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ],
+
+    # Public GET access can be configured per API.
+    # Protect admin create/update/delete operations
+    # using permission_classes in the respective views.
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
+}
+
+
+# ==========================================
 # INTERNATIONALIZATION
 # ==========================================
 
@@ -188,7 +224,6 @@ USE_TZ = True
 # ==========================================
 
 STATIC_URL = "static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # ==========================================
@@ -201,8 +236,11 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 
 # ==========================================
-# EMAIL CONFIGURATION
+# EMAIL CONFIGURATION - TEMPORARY
 # ==========================================
+
+# Gmail SMTP will be configured later.
+# Currently emails are printed in the terminal.
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 

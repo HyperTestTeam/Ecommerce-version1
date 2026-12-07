@@ -1,356 +1,713 @@
 
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { fetchProducts } from "../utils/store.js";
 import "./ShopAll.css";
 
+const categories = [
+  "Electronics",
+  "Fashion",
+  "Home & Living",
+  "Beauty",
+  "Footwear",
+  "Accessories",
+  "Mobiles",
+  "Kitchen",
+];
+
+// ==========================================
+// GET PRODUCT IMAGES
+// ==========================================
+
+const getProductImages = (product) => {
+  const images = [];
+
+  // Single image
+  if (product?.image && typeof product.image === "string") {
+    images.push(product.image);
+  }
+
+  // Images stored as array or comma-separated URLs
+  if (Array.isArray(product?.images)) {
+    images.push(...product.images);
+  } else if (typeof product?.images === "string") {
+    images.push(
+      ...product.images
+        .split(",")
+        .map((image) => image.trim())
+    );
+  }
+
+  // Uploaded ProductImage records from Django
+  if (Array.isArray(product?.product_images)) {
+    product.product_images.forEach((item) => {
+      if (item?.image) {
+        images.push(item.image);
+      }
+    });
+  }
+
+  return [
+    ...new Set(
+      images.filter(
+        (image) =>
+          typeof image === "string" &&
+          image.trim() !== ""
+      )
+    ),
+  ];
+};
+
+// ==========================================
+// PRODUCT PRICE
+// ==========================================
+
+const getProductPrice = (product) =>
+  Number(
+    product?.selling_price ??
+    product?.present_price ??
+    0
+  );
+
+const getActualPrice = (product) =>
+  Number(
+    product?.mrp ??
+    product?.actual_price ??
+    0
+  );
+
+// ==========================================
+// DISCOUNT
+// ==========================================
+
+const calculateDiscount = (price, oldPrice) => {
+  const current = Number(price);
+  const original = Number(oldPrice);
+
+  if (!original || original <= current) return 0;
+
+  return Math.round(
+    ((original - current) / original) * 100
+  );
+};
+
+// ==========================================
+// PRODUCT DETAILS
+// ==========================================
+
+const getProductName = (product) =>
+  product?.product_name ||
+  product?.name ||
+  "Untitled Product";
+
+const getProductBrand = (product) =>
+  product?.brand ||
+  product?.quality_fabric_type ||
+  product?.fabric_type ||
+  "ZAYLO";
+
+const getProductStock = (product) =>
+  Number(
+    product?.stock_quantity ??
+    product?.stock ??
+    0
+  );
+
+// ==========================================
+// PRODUCT TAG
+// ==========================================
+
+const getProductTag = (product) => {
+  if (product?.is_flash_deal) {
+    return "FLASH DEAL";
+  }
+
+  if (product?.is_today_top_deal) {
+    return "DEAL OF THE DAY";
+  }
+
+  if (product?.is_trending) {
+    return "TRENDING";
+  }
+
+  if (product?.is_new_arrival) {
+    return "NEW ARRIVAL";
+  }
+
+  return "CURATED PICK";
+};
+
+// ==========================================
+// NORMALIZE API RESPONSE
+// ==========================================
+
+const normalizeProducts = (data) => {
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  if (Array.isArray(data?.results)) {
+    return data.results;
+  }
+
+  if (Array.isArray(data?.products)) {
+    return data.products;
+  }
+
+  return [];
+};
+
+// ==========================================
+// SHOP ALL COMPONENT
+// ==========================================
+
 const ShopAll = () => {
-  const categories = [
-    { name: "Electronics", count: 30 },
-    { name: "Fashion", count: 20 },
-    { name: "Home & Kitchen", count: 20 },
-    { name: "Beauty & Personal Care", count: 20 },
-    { name: "Footwear", count: 20 },
-    { name: "Accessories", count: 20 },
-    { name: "Grocery & Lifestyle", count: 20 },
-    { name: "Sports & Fitness", count: 20 },
-  ];
+  const [products, setProducts] = useState([]);
 
-  const products = [
-    {
-      id: 1,
-      brand: "NEXA",
-      name: "Aero Noise-Cancel Headphones - 01",
-      price: "215",
-      oldPrice: "1599",
-      rating: "4.1",
-      tag: "DEAL OF THE DAY",
-      tagColor: "#E5D57E",
-      status: "SOLD OUT",
-      bgColor: "#F3E8A8",
-      image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 2,
-      brand: "AURALIS",
-      name: "Halo Pocket Projector - 02",
-      price: "348",
-      oldPrice: "599",
-      rating: "4.4",
-      tag: "CURATED PICK",
-      tagColor: "#EAEAEA",
-      bgColor: "#F8F8F8",
-      image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 3,
-      brand: "ORBIT",
-      name: "Lumen Wireless Speaker - 03",
-      price: "350",
-      oldPrice: "699",
-      rating: "4.7",
-      tag: "CURATED PICK",
-      tagColor: "#EAEAEA",
-      bgColor: "#FCD5CE",
-      image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 4,
-      brand: "MORROW",
-      name: "Echo Smart Desk Lamp - 04",
-      price: "347",
-      oldPrice: "499",
-      rating: "4.1",
-      tag: "CURATED PICK",
-      tagColor: "#EAEAEA",
-      bgColor: "#F3E8A8",
-      image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 5,
-      brand: "NEXA",
-      name: "Arc Travel Charger - 05",
-      price: "339",
-      oldPrice: "899",
-      rating: "4.4",
-      tag: "BEST SELLER",
-      tagColor: "#F4F4F4",
-      bgColor: "#F8F8F8",
-      image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 6,
-      brand: "AURALIS",
-      name: "Nova Studio Earbuds - 06",
-      price: "326",
-      oldPrice: "1049",
-      rating: "4.7",
-      tag: "NEW ARRIVAL",
-      tagColor: "#FCD5CE",
-      bgColor: "#FCD5CE",
-      image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 7,
-      brand: "ORBIT",
-      name: "Aero Noise-Cancel Headphones - 07",
-      price: "53",
-      oldPrice: "849",
-      rating: "4.1",
-      tag: "DEAL OF THE DAY",
-      tagColor: "#E5D57E",
-      bgColor: "#F3E8A8",
-      image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 8,
-      brand: "MORROW",
-      name: "Halo Pocket Projector - 08",
-      price: "79",
-      oldPrice: "359",
-      rating: "4.4",
-      tag: "CURATED PICK",
-      tagColor: "#EAEAEA",
-      bgColor: "#F8F8F8",
-      image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 9,
-      brand: "NEXA",
-      name: "Lumen Wireless Speaker - 09",
-      price: "99",
-      oldPrice: "439",
-      rating: "4.7",
-      tag: "BEST SELLER",
-      tagColor: "#FCD5CE",
-      bgColor: "#FCD5CE",
-      image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 10,
-      brand: "AURALIS",
-      name: "Echo Smart Desk Lamp - 10",
-      price: "115",
-      oldPrice: "899",
-      rating: "4.1",
-      tag: "CURATED PICK",
-      tagColor: "#E5D57E",
-      bgColor: "#F3E8A8",
-      image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 11,
-      brand: "ORBIT",
-      name: "Arc Travel Charger - 11",
-      price: "125",
-      oldPrice: "859",
-      rating: "4.4",
-      tag: "NEW ARRIVAL",
-      tagColor: "#EAEAEA",
-      bgColor: "#F8F8F8",
-      image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      id: 12,
-      brand: "MORROW",
-      name: "Nova Studio Earbuds - 12",
-      price: "216",
-      oldPrice: "846",
-      rating: "4.7",
-      tag: "CURATED PICK",
-      tagColor: "#FCD5CE",
-      bgColor: "#FCD5CE",
-      image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=400&q=80",
-    },
-  ];
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
-  // AUTOMATIC DISCOUNT CALCULATION
-  const calculateDiscount = (price, oldPrice) => {
-    const current = Number(price);
-    const original = Number(oldPrice);
+  const [selectedCategory, setSelectedCategory] =
+    useState("All Categories");
 
-    if (!original || original <= current) {
-      return 0;
+  const [selectedBrand, setSelectedBrand] =
+    useState("All brands");
+
+  const [sortOrder, setSortOrder] =
+    useState("featured");
+
+  const [visibleCount, setVisibleCount] =
+    useState(12);
+
+  // ========================================
+  // FETCH PRODUCTS FROM DJANGO BACKEND
+  // ========================================
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadProducts = async () => {
+      try {
+        setLoading(true);
+        setLoadError("");
+
+        const response = await fetchProducts();
+
+        const backendProducts = normalizeProducts(response);
+
+        // Customer Shop All should show published products.
+        // Django API already filters status=True for customers.
+        const publishedProducts = backendProducts.filter(
+          (product) =>
+            product &&
+            product.status !== false
+        );
+
+        if (isMounted) {
+          setProducts(publishedProducts);
+        }
+
+      } catch (error) {
+        console.error(
+          "Unable to fetch Shop All products:",
+          error
+        );
+
+        if (isMounted) {
+          setProducts([]);
+
+          setLoadError(
+            error?.message ||
+            "Unable to connect to the product server."
+          );
+        }
+
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadProducts();
+
+    // Refresh when product update event is dispatched
+    window.addEventListener(
+      "zaylo-products-updated",
+      loadProducts
+    );
+
+    return () => {
+      isMounted = false;
+
+      window.removeEventListener(
+        "zaylo-products-updated",
+        loadProducts
+      );
+    };
+  }, []);
+
+  // ========================================
+  // DYNAMIC BRAND LIST
+  // ========================================
+
+  const brands = useMemo(() => {
+    return [
+      ...new Set(
+        products
+          .map(getProductBrand)
+          .filter(
+            (brand) => brand && brand !== "ZAYLO"
+          )
+      ),
+    ];
+  }, [products]);
+
+  // ========================================
+  // CATEGORY COUNTS
+  // ========================================
+
+  const categoryCounts = useMemo(() => {
+    return categories.map((category) => ({
+      name: category,
+
+      count: products.filter(
+        (product) =>
+          product.category?.toLowerCase() ===
+          category.toLowerCase()
+      ).length,
+    }));
+  }, [products]);
+
+  // ========================================
+  // FILTER AND SORT PRODUCTS
+  // ========================================
+
+  const filteredProducts = useMemo(() => {
+    let result = [...products];
+
+    if (selectedCategory !== "All Categories") {
+      result = result.filter(
+        (product) =>
+          product.category?.toLowerCase() ===
+          selectedCategory.toLowerCase()
+      );
     }
 
-    return Math.round(((original - current) / original) * 100);
+    if (selectedBrand !== "All brands") {
+      result = result.filter(
+        (product) =>
+          getProductBrand(product) === selectedBrand
+      );
+    }
+
+    if (sortOrder === "low-high") {
+      result.sort(
+        (a, b) =>
+          getProductPrice(a) - getProductPrice(b)
+      );
+
+    } else if (sortOrder === "high-low") {
+      result.sort(
+        (a, b) =>
+          getProductPrice(b) - getProductPrice(a)
+      );
+
+    } else if (sortOrder === "newest") {
+      result.sort(
+        (a, b) =>
+          new Date(b.created_at || 0).getTime() -
+          new Date(a.created_at || 0).getTime()
+      );
+    }
+
+    return result;
+
+  }, [
+    products,
+    selectedCategory,
+    selectedBrand,
+    sortOrder,
+  ]);
+
+  const visibleProducts = filteredProducts.slice(
+    0,
+    visibleCount
+  );
+
+  // ========================================
+  // FILTER HANDLERS
+  // ========================================
+
+  const handleCategoryChange = (category) => {
+    setSelectedCategory(category);
+    setVisibleCount(12);
   };
+
+  const handleBrandChange = (event) => {
+    setSelectedBrand(event.target.value);
+    setVisibleCount(12);
+  };
+
+  const handleSortChange = (event) => {
+    setSortOrder(event.target.value);
+    setVisibleCount(12);
+  };
+
+  // ========================================
+  // RENDER
+  // ========================================
 
   return (
     <div className="shop-all-page">
 
       {/* HEADER */}
+
       <div className="shop-all-header">
+
         <div className="header-text">
-          <p className="eyebrow">THE ZAYLO EDIT / 200 PIECES</p>
+
+          <p className="eyebrow">
+            THE ZAYLO EDIT / {products.length} PRODUCTS
+          </p>
+
           <h1>Shop all</h1>
+
           <p className="subtitle">
             A considered edit of things worth bringing home.
           </p>
+
         </div>
 
         <div className="header-controls">
+
           <span className="showing-text">
-            Showing 12 of 200 finds
+            Showing {visibleProducts.length} of{" "}
+            {filteredProducts.length} finds
           </span>
 
-          <select className="sort-dropdown">
-            <option>Sort: Featured</option>
-            <option>Price: Low to High</option>
-            <option>Price: High to Low</option>
+          <select
+            className="sort-dropdown"
+            value={sortOrder}
+            onChange={handleSortChange}
+          >
+            <option value="featured">Sort: Featured</option>
+            <option value="low-high">
+              Price: Low to High
+            </option>
+            <option value="high-low">
+              Price: High to Low
+            </option>
+            <option value="newest">
+              Newest First
+            </option>
           </select>
+
         </div>
+
       </div>
 
       {/* MAIN CONTENT */}
+
       <div className="shop-all-content">
 
         {/* FILTER SIDEBAR */}
+
         <aside className="filter-sidebar">
 
           <div className="filter-section">
+
             <h3>REFINE</h3>
 
             <ul className="category-list">
-              {categories.map((cat, index) => (
+
+              <li
+                className={
+                  selectedCategory === "All Categories"
+                    ? "active"
+                    : ""
+                }
+                onClick={() =>
+                  handleCategoryChange("All Categories")
+                }
+              >
+                All Categories
+
+                <span className="count">
+                  {products.length}
+                </span>
+              </li>
+
+              {categoryCounts.map((category) => (
+
                 <li
-                  key={index}
-                  className={index === 0 ? "active" : ""}
+                  key={category.name}
+                  className={
+                    selectedCategory === category.name
+                      ? "active"
+                      : ""
+                  }
+                  onClick={() =>
+                    handleCategoryChange(category.name)
+                  }
                 >
-                  {cat.name}
-                  <span className="count">{cat.count}</span>
+                  {category.name}
+
+                  <span className="count">
+                    {category.count}
+                  </span>
+
                 </li>
+
               ))}
+
             </ul>
+
           </div>
 
           <div className="filter-section border-top">
+
             <h3>BRAND</h3>
 
-            <select className="brand-dropdown">
-              <option>All brands</option>
-              <option>Nexa</option>
-              <option>Auralis</option>
-              <option>Orbit</option>
-              <option>Morrow</option>
+            <select
+              className="brand-dropdown"
+              value={selectedBrand}
+              onChange={handleBrandChange}
+            >
+              <option value="All brands">
+                All brands
+              </option>
+
+              {brands.map((brand) => (
+                <option key={brand} value={brand}>
+                  {brand}
+                </option>
+              ))}
+
             </select>
-          </div>
 
-          <div className="filter-section border-top">
-            <h3>RATING</h3>
-
-            <div className="rating-filter active">
-              All ratings
-            </div>
-
-            <div className="rating-filter">★ 4.5 & up</div>
-            <div className="rating-filter">★ 4 & up</div>
-            <div className="rating-filter">★ 3.5 & up</div>
           </div>
 
         </aside>
 
         {/* PRODUCT GRID */}
+
         <main className="product-grid">
 
-          {products.map((product) => {
-            const discount = calculateDiscount(
-              product.price,
-              product.oldPrice
-            );
+          {loading ? (
 
-            return (
-              <div className="product-card" key={product.id}>
+            <div className="shop-all-empty">
+              <h3>Loading products...</h3>
+              <p>Fetching products from ZAYLO store.</p>
+            </div>
 
-                {/* PRODUCT IMAGE */}
+          ) : loadError ? (
+
+            <div className="shop-all-empty">
+              <h3>Unable to load products</h3>
+              <p>{loadError}</p>
+
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+              >
+                Try again
+              </button>
+            </div>
+
+          ) : visibleProducts.length > 0 ? (
+
+            visibleProducts.map((product, index) => {
+
+              const images = getProductImages(product);
+
+              const price = getProductPrice(product);
+              const oldPrice = getActualPrice(product);
+
+              const discount = calculateDiscount(
+                price,
+                oldPrice
+              );
+
+              const name = getProductName(product);
+              const image = images[0];
+
+              const soldOut =
+                getProductStock(product) <= 0;
+
+              const tag = getProductTag(product);
+
+              return (
+
                 <div
-                  className="product-image-wrapper"
-                  style={{ backgroundColor: product.bgColor }}
+                  className="product-card"
+                  key={
+                    product.product_id ||
+                    product.id ||
+                    index
+                  }
                 >
 
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                  />
+                  {/* PRODUCT IMAGE */}
 
-                  {/* PRODUCT TAG */}
-                  <span
-                    className="card-tag"
-                    style={{ backgroundColor: product.tagColor }}
-                  >
-                    {product.tag}
-                  </span>
+                  <div className="product-image-wrapper">
 
-                  {/* DISCOUNT BADGE */}
-                  {discount > 0 && (
-                    <span className="discount-badge">
-                      {discount}% OFF
-                    </span>
-                  )}
+                    {image ? (
 
-                  {/* SOLD OUT */}
-                  {product.status && (
-                    <span className="sold-out-badge">
-                      {product.status}
-                    </span>
-                  )}
+                      <img
+                        src={image}
+                        alt={name}
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.style.display =
+                            "none";
+                        }}
+                      />
 
-                </div>
+                    ) : (
 
-                {/* PRODUCT DETAILS */}
-                <div className="product-info">
+                      <div className="shop-product-no-image">
+                        <span>No image available</span>
+                      </div>
 
-                  <div className="brand-rating">
-                    <span className="brand">
-                      {product.brand}
+                    )}
+
+                    <span className="card-tag">
+                      {tag}
                     </span>
 
-                    <span className="rating">
-                      ★ {product.rating}
-                    </span>
+                    {discount > 0 && (
+                      <span className="discount-badge">
+                        {discount}% OFF
+                      </span>
+                    )}
+
+                    {soldOut && (
+                      <span className="sold-out-badge">
+                        SOLD OUT
+                      </span>
+                    )}
+
                   </div>
 
-                  <h3 className="product-name">
-                    {product.name}
-                  </h3>
+                  {/* PRODUCT DETAILS */}
 
-                  {/* PRICE AND CART */}
-                  <div className="price-action">
+                  <div className="product-info">
 
-                    <div className="price-wrap">
-                      <span className="currency">₹</span>
+                    <div className="brand-rating">
 
-                      <span className="current-price">
-                        {product.price}
+                      <span className="brand">
+                        {getProductBrand(product)}
                       </span>
 
-                      <span className="old-price">
-                        ₹{product.oldPrice}
-                      </span>
+                      {product.rating && (
+                        <span className="rating">
+                          ★ {product.rating}
+                        </span>
+                      )}
+
                     </div>
 
-                    <button
-                      className="add-to-cart-btn"
-                      disabled={product.status === "SOLD OUT"}
-                      aria-label={`Add ${product.name} to cart`}
-                    >
-                      +
-                    </button>
+                    <h3 className="product-name">
+                      {name}
+                    </h3>
+
+                    {product.description && (
+                      <p className="shop-product-description">
+                        {product.description}
+                      </p>
+                    )}
+
+                    <div className="price-action">
+
+                      <div className="price-wrap">
+
+                        <span className="currency">
+                          ₹
+                        </span>
+
+                        <span className="current-price">
+                          {price.toLocaleString("en-IN")}
+                        </span>
+
+                        {oldPrice > price && (
+                          <span className="old-price">
+                            ₹{oldPrice.toLocaleString("en-IN")}
+                          </span>
+                        )}
+
+                      </div>
+
+                      <button
+                        className="add-to-cart-btn"
+                        type="button"
+                        disabled={soldOut}
+                        aria-label={`Add ${name} to cart`}
+                        title="Cart integration will be connected separately"
+                      >
+                        +
+                      </button>
+
+                    </div>
 
                   </div>
+
                 </div>
 
-              </div>
-            );
-          })}
+              );
+            })
+
+          ) : (
+
+            <div className="shop-all-empty">
+
+              <h3>No products found</h3>
+
+              <p>
+                No published products are available in this category yet.
+              </p>
+
+              {selectedCategory !== "All Categories" && (
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCategoryChange("All Categories")
+                  }
+                >
+                  View all products
+                </button>
+
+              )}
+
+            </div>
+
+          )}
 
         </main>
+
       </div>
 
       {/* LOAD MORE */}
-      <div className="load-more-container">
-        <button className="load-more-btn">
-          Load more ⌄
-        </button>
-      </div>
+
+      {!loading &&
+        !loadError &&
+        visibleCount < filteredProducts.length && (
+
+          <div className="load-more-container">
+
+            <button
+              className="load-more-btn"
+              type="button"
+              onClick={() =>
+                setVisibleCount((count) => count + 12)
+              }
+            >
+              Load more ⌄
+            </button>
+
+          </div>
+
+        )}
 
     </div>
   );

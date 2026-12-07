@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Link } from "react-router-dom";
 import "./TrendingNow.css";
@@ -67,7 +68,6 @@ function TrendingNow() {
     <section className="trending-section">
       <div className="trending-container">
 
-        {/* SECTION HEADER */}
         <div className="trending-header">
           <div className="trending-heading">
             <span className="trending-label">
@@ -77,18 +77,15 @@ function TrendingNow() {
             <h2>Trending now</h2>
           </div>
 
-          {/* THIS IS THE UPDATED LINK TO GO TO SHOP ALL */}
-          <Link to="/shop-all" className="trending-view-all">
+          <Link to="/shop" className="trending-view-all">
             View all <span>→</span>
           </Link>
         </div>
 
-        {/* PRODUCT CARDS */}
         <div className="trending-grid">
           {trendingProducts.map((product) => (
             <article className="trending-card" key={product.id}>
 
-              {/* PRODUCT IMAGE */}
               <div className="trending-image-wrapper">
                 <img
                   src={product.image}
@@ -97,12 +94,10 @@ function TrendingNow() {
                   loading="lazy"
                 />
 
-                {/* DISCOUNT BADGE */}
                 <span className="trending-discount">
                   {product.discount}
                 </span>
 
-                {/* SOLD OUT */}
                 {product.soldOut && (
                   <span className="trending-sold-out">
                     SOLD OUT
@@ -110,9 +105,7 @@ function TrendingNow() {
                 )}
               </div>
 
-              {/* PRODUCT DETAILS */}
               <div className="trending-product-details">
-
                 <div className="trending-brand-row">
                   <span className="trending-brand">
                     {product.brand}
@@ -125,7 +118,6 @@ function TrendingNow() {
 
                 <h3>{product.name}</h3>
 
-                {/* PRICE AND ADD BUTTON */}
                 <div className="trending-price-row">
                   <div className="trending-prices">
                     <strong>
@@ -153,7 +145,6 @@ function TrendingNow() {
                     {product.soldOut ? "×" : "+"}
                   </button>
                 </div>
-
               </div>
             </article>
           ))}
