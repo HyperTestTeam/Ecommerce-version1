@@ -90,7 +90,7 @@ MIDDLEWARE = [
 
     "django.contrib.sessions.middleware.SessionMiddleware",
 
-    # CORS
+    # CORS middleware - must be before CommonMiddleware
     "corsheaders.middleware.CorsMiddleware",
 
     "django.middleware.common.CommonMiddleware",
@@ -110,16 +110,35 @@ MIDDLEWARE = [
 # ==========================================
 
 CORS_ALLOWED_ORIGINS = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.getenv(
         "CORS_ALLOWED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173,"
+        "https://hyper-test-venu.vercel.app",
     ).split(",")
     if origin.strip()
 ]
 
-# Allow credentials when required
 CORS_ALLOW_CREDENTIALS = True
+
+CORS_ALLOW_ALL_ORIGINS = False
+
+
+# ==========================================
+# CSRF TRUSTED ORIGINS
+# ==========================================
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173,"
+        "https://hyper-test-venu.vercel.app",
+    ).split(",")
+    if origin.strip()
+]
 
 
 # ==========================================
