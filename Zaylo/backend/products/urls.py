@@ -10,7 +10,9 @@ from .views import (
     FlashDealsAPIView,
     MostSharedDealsAPIView,
     TodayTopDealsAPIView,
+    BestSellersAPIView,
 )
+
 
 urlpatterns = [
 
@@ -65,6 +67,16 @@ urlpatterns = [
     ),
 
     # =====================================
+    # BEST SELLERS
+    # =====================================
+
+    path(
+        "products/best-sellers/",
+        BestSellersAPIView.as_view(),
+        name="best-sellers",
+    ),
+
+    # =====================================
     # PRODUCT IMAGES
     # =====================================
 
@@ -86,7 +98,6 @@ urlpatterns = [
 
     # =====================================
     # SINGLE PRODUCT - GET / UPDATE / DELETE
-    # Keep this after static product routes
     # =====================================
 
     path(

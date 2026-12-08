@@ -123,71 +123,88 @@ def signup(request):
 @api_view(["POST"])
 def login(request):
 
-    email = str(request.data.get("email", "")).strip().lower()
-    password = request.data.get("password", "")
+    try:
+        email = str(request.data.get("email", "")).strip().lower()
+        password = request.data.get("password", "")
 
-    # REQUIRED FIELD VALIDATION
-    if not email or not password:
-        return Response(
-            {"error": "Email and password are required."},
-            status=status.HTTP_400_BAD_REQUEST
+        # REQUIRED FIELD VALIDATION
+        if not email or not password:
+            return Response(
+                {"error": "Email and password are required."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # FIND USER USING EMAIL
+        user_obj = User.objects.filter(
+            email__iexact=email
+        ).first()
+
+        if user_obj is None:
+            return Response(
+                {"error": "Invalid email or password."},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        # ACCOUNT STATUS CHECK
+        if not user_obj.is_active:
+            return Response(
+                {"error": "Your account is inactive."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        # AUTHENTICATE USING DJANGO USERNAME
+        user = authenticate(
+            request,
+            username=user_obj.username,
+            password=password
         )
 
-    # FIND USER USING EMAIL
-    user_obj = User.objects.filter(
-        email__iexact=email
-    ).first()
+        if user is None:
+            return Response(
+                {"error": "Invalid email or password."},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
 
-    if user_obj is None:
+        # DETERMINE USER ROLE
+        role = "admin" if user.is_staff else "customer"
+
+        # GENERATE JWT TOKENS
+        refresh = RefreshToken.for_user(user)
+        access = refresh.access_token
+
+        # LOGIN SUCCESS RESPONSE
         return Response(
-            {"error": "Invalid email or password."},
-            status=status.HTTP_401_UNAUTHORIZED
+            {
+                "message": "Login successful.",
+                "access": str(access),
+                "refresh": str(refresh),
+
+                "user": {
+                    "id": user.id,
+                    "name": user.get_full_name() or user.username,
+                    "email": user.email,
+                    "role": role
+                }
+            },
+            status=status.HTTP_200_OK
         )
 
-    # ACCOUNT STATUS CHECK
-    if not user_obj.is_active:
+    except Exception as error:
+
+        import traceback
+
+        # PRINT COMPLETE ERROR IN BACKEND TERMINAL
+        print("\n========== LOGIN API ERROR ==========")
+        traceback.print_exc()
+        print("=====================================\n")
+
         return Response(
-            {"error": "Your account is inactive."},
-            status=status.HTTP_403_FORBIDDEN
+            {
+                "error": "Login failed due to a server error.",
+                "debug_error": str(error)
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
-
-    # AUTHENTICATE USING DJANGO USERNAME
-    user = authenticate(
-        request,
-        username=user_obj.username,
-        password=password
-    )
-
-    if user is None:
-        return Response(
-            {"error": "Invalid email or password."},
-            status=status.HTTP_401_UNAUTHORIZED
-        )
-
-    # DETERMINE USER ROLE
-    role = "admin" if user.is_staff else "customer"
-
-    # GENERATE JWT TOKENS
-    refresh = RefreshToken.for_user(user)
-    access = refresh.access_token
-
-    # LOGIN SUCCESS RESPONSE
-    return Response(
-        {
-            "message": "Login successful.",
-
-            "access": str(access),
-            "refresh": str(refresh),
-
-            "user": {
-                "id": user.id,
-                "name": user.get_full_name() or user.username,
-                "email": user.email,
-                "role": role
-            }
-        },
-        status=status.HTTP_200_OK
-    )
 
 
 # =========================================

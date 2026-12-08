@@ -61,6 +61,7 @@ class Migration(migrations.Migration):
                 'constraints': [],
             },
             bases=('products.product',),
+
         ),
         migrations.AddField(
             model_name='product',

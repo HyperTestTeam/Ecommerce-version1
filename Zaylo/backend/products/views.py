@@ -15,21 +15,25 @@ from rest_framework.permissions import (
 from rest_framework.response import Response
 
 from .models import Product, ProductImage
-from .serializers import ProductSerializer, ProductImageSerializer
+from .serializers import (
+    ProductSerializer,
+    ProductImageSerializer,
+)
 
 
 # ==========================================
-# COMMON IMAGE HELPERS
+# IMAGE CONFIGURATION
 # ==========================================
 
 MIN_PRODUCT_IMAGES = 3
 MAX_PRODUCT_IMAGES = 6
 
 
+# ==========================================
+# COMMON IMAGE HELPERS
+# ==========================================
+
 def get_image_urls(value):
-    """
-    Supports comma-separated or newline-separated image URLs.
-    """
 
     if not value:
         return []
@@ -48,7 +52,7 @@ def get_image_urls(value):
 
 def get_uploaded_images(request):
     """
-    Frontend FormData should use the key:
+    Frontend FormData key:
     uploaded_images
     """
 
@@ -60,7 +64,7 @@ def get_uploaded_images(request):
 
 def get_delete_image_ids(request):
     """
-    Optional image IDs to remove during product update.
+    Optional image IDs to delete during product update.
     """
 
     value = request.data.get("delete_image_ids", [])
@@ -79,18 +83,21 @@ def get_delete_image_ids(request):
 
 
 def validate_product_image_count(total):
+
     if total < MIN_PRODUCT_IMAGES:
+
         return Response(
             {
                 "error": (
-                    f"Please add at least {MIN_PRODUCT_IMAGES} product images. "
-                    f"Currently provided: {total}."
+                    f"Please add at least {MIN_PRODUCT_IMAGES} "
+                    f"product images. Currently provided: {total}."
                 )
             },
             status=status.HTTP_400_BAD_REQUEST,
         )
 
     if total > MAX_PRODUCT_IMAGES:
+
         return Response(
             {
                 "error": (
@@ -102,6 +109,38 @@ def validate_product_image_count(total):
         )
 
     return None
+
+
+# ==========================================
+# PREPARE SERIALIZER DATA
+# ==========================================
+
+def prepare_product_data(request):
+    """
+    Connects frontend FormData keys with serializer fields.
+
+    Frontend:
+        uploaded_images
+        images
+
+    Serializer:
+        image_files
+        image_urls
+    """
+
+    data = request.data.copy()
+
+    uploaded_images = get_uploaded_images(request)
+
+    # Convert uploaded_images into image_files
+    if hasattr(data, "setlist"):
+        data.setlist("image_files", uploaded_images)
+
+    # Convert image URLs into image_urls
+    if "images" in request.data:
+        data["image_urls"] = request.data.get("images", "")
+
+    return data
 
 
 # ==========================================
@@ -119,6 +158,7 @@ class ProductListCreateAPIView(generics.ListCreateAPIView):
     ]
 
     def get_permissions(self):
+
         if self.request.method == "POST":
             return [IsAdminUser()]
 
@@ -130,44 +170,41 @@ class ProductListCreateAPIView(generics.ListCreateAPIView):
             "product_images"
         ).order_by("-created_at")
 
-        # Admin can view all products, including drafts.
         if (
             self.request.user.is_authenticated
             and self.request.user.is_staff
         ):
             return queryset
 
-        # Customers can only view published products.
-        return queryset.filter(
-            status=True
-        )
+        return queryset.filter(status=True)
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
 
         uploaded_images = get_uploaded_images(request)
+
         image_urls = get_image_urls(
             request.data.get("images", "")
         )
 
-        total_images = len(uploaded_images) + len(image_urls)
+        total_images = (
+            len(uploaded_images)
+            + len(image_urls)
+        )
 
         image_error = validate_product_image_count(total_images)
 
         if image_error:
             return image_error
 
-        serializer = self.get_serializer(data=request.data)
+        serializer = self.get_serializer(
+            data=prepare_product_data(request)
+        )
+
         serializer.is_valid(raise_exception=True)
 
+        # Serializer saves product and uploaded images
         product = serializer.save()
-
-        # Save uploaded files in ProductImage table.
-        for image in uploaded_images:
-            ProductImage.objects.create(
-                product=product,
-                image=image,
-            )
 
         return Response(
             ProductSerializer(
@@ -213,9 +250,7 @@ class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         ):
             return queryset
 
-        return queryset.filter(
-            status=True
-        )
+        return queryset.filter(status=True)
 
     @transaction.atomic
     def update(self, request, *args, **kwargs):
@@ -226,28 +261,44 @@ class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
 
         uploaded_images = get_uploaded_images(request)
 
-        # Existing uploaded images.
+        delete_ids = get_delete_image_ids(request)
+
+        # ----------------------------------
+        # 1. GET EXISTING IMAGES
+        # ----------------------------------
+
         existing_images = ProductImage.objects.filter(
             product=instance
         )
 
-        delete_ids = get_delete_image_ids(request)
-
+        # Count only images which will remain
         if delete_ids:
+
             existing_images = existing_images.exclude(
                 id__in=delete_ids
             )
 
         remaining_uploaded_count = existing_images.count()
 
-        # Existing image URLs are retained unless a new images
-        # value is explicitly provided in the request.
+        # ----------------------------------
+        # 2. GET IMAGE URLS
+        # ----------------------------------
+
         if "images" in request.data:
+
             image_urls = get_image_urls(
                 request.data.get("images", "")
             )
+
         else:
-            image_urls = get_image_urls(instance.images)
+
+            image_urls = get_image_urls(
+                instance.images
+            )
+
+        # ----------------------------------
+        # 3. VALIDATE TOTAL IMAGE COUNT
+        # ----------------------------------
 
         total_images = (
             remaining_uploaded_count
@@ -260,29 +311,41 @@ class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         if image_error:
             return image_error
 
+        # ----------------------------------
+        # 4. DELETE SELECTED OLD IMAGES
+        # ----------------------------------
+
+        # Delete only after image count validation.
+        # If serializer validation fails, transaction.atomic
+        # rolls back these database changes.
+
+        if delete_ids:
+
+            ProductImage.objects.filter(
+                product=instance,
+                id__in=delete_ids,
+            ).delete()
+
+        # ----------------------------------
+        # 5. VALIDATE SERIALIZER DATA
+        # ----------------------------------
+
         serializer = self.get_serializer(
             instance,
-            data=request.data,
+            data=prepare_product_data(request),
             partial=partial,
         )
 
         serializer.is_valid(raise_exception=True)
 
+        # ----------------------------------
+        # 6. SAVE UPDATED PRODUCT
+        # ----------------------------------
+
+        # Serializer saves product fields
+        # and creates newly uploaded images.
+
         product = serializer.save()
-
-        # Delete selected existing uploaded images.
-        if delete_ids:
-            ProductImage.objects.filter(
-                product=product,
-                id__in=delete_ids,
-            ).delete()
-
-        # Save newly uploaded images.
-        for image in uploaded_images:
-            ProductImage.objects.create(
-                product=product,
-                image=image,
-            )
 
         return Response(
             ProductSerializer(
@@ -300,6 +363,7 @@ class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
 class TrendingProductsAPIView(generics.ListAPIView):
 
     serializer_class = ProductSerializer
+
     permission_classes = [AllowAny]
 
     queryset = Product.objects.filter(
@@ -317,6 +381,7 @@ class TrendingProductsAPIView(generics.ListAPIView):
 class FlashDealsAPIView(generics.ListAPIView):
 
     serializer_class = ProductSerializer
+
     permission_classes = [AllowAny]
 
     queryset = Product.objects.filter(
@@ -335,6 +400,7 @@ class FlashDealsAPIView(generics.ListAPIView):
 class MostSharedDealsAPIView(generics.ListAPIView):
 
     serializer_class = ProductSerializer
+
     permission_classes = [AllowAny]
 
     queryset = Product.objects.filter(
@@ -352,11 +418,30 @@ class MostSharedDealsAPIView(generics.ListAPIView):
 class TodayTopDealsAPIView(generics.ListAPIView):
 
     serializer_class = ProductSerializer
+
     permission_classes = [AllowAny]
 
     queryset = Product.objects.filter(
         status=True,
         is_today_top_deal=True,
+    ).prefetch_related(
+        "product_images"
+    ).order_by("-created_at")
+
+
+# ==========================================
+# BEST SELLERS
+# ==========================================
+
+class BestSellersAPIView(generics.ListAPIView):
+
+    serializer_class = ProductSerializer
+
+    permission_classes = [AllowAny]
+
+    queryset = Product.objects.filter(
+        status=True,
+        is_best_seller=True,
     ).prefetch_related(
         "product_images"
     ).order_by("-created_at")
@@ -386,12 +471,15 @@ class ProductImageListCreateAPIView(generics.ListCreateAPIView):
 
         return [AllowAny()]
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
 
         product_id = request.data.get("product_id")
+
         image = request.FILES.get("image")
 
         if not product_id or not image:
+
             return Response(
                 {
                     "error": "Both product_id and image are required."
@@ -404,11 +492,15 @@ class ProductImageListCreateAPIView(generics.ListCreateAPIView):
             product_id=product_id,
         )
 
-        current_count = ProductImage.objects.filter(
-            product=product
-        ).count() + len(get_image_urls(product.images))
+        current_count = (
+            ProductImage.objects.filter(
+                product=product
+            ).count()
+            + len(get_image_urls(product.images))
+        )
 
         if current_count >= MAX_PRODUCT_IMAGES:
+
             return Response(
                 {
                     "error": (
@@ -424,7 +516,10 @@ class ProductImageListCreateAPIView(generics.ListCreateAPIView):
             image=image,
         )
 
-        serializer = self.get_serializer(product_image)
+        serializer = self.get_serializer(
+            product_image,
+            context={"request": request},
+        )
 
         return Response(
             serializer.data,
@@ -439,6 +534,7 @@ class ProductImageListCreateAPIView(generics.ListCreateAPIView):
 class ProductImagesByProductAPIView(generics.ListAPIView):
 
     serializer_class = ProductImageSerializer
+
     permission_classes = [AllowAny]
 
     def get_queryset(self):

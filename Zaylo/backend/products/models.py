@@ -1,15 +1,39 @@
 
+from decimal import Decimal
+
 from django.db import models
 from django.utils.text import slugify
+from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
 
 
 class Product(models.Model):
+
+    # =====================================
+    # PRODUCT TYPES
+    # =====================================
+
+    PRODUCT_TYPE_CHOICES = [
+        ("Regular Product", "Regular Product"),
+        ("New Arrival", "New Arrival"),
+        ("Trending", "Trending"),
+        ("Flash Deal", "Flash Deal"),
+        ("Top Deals Today", "Top Deals Today"),
+        ("Best Seller", "Best Seller"),
+    ]
 
     # =====================================
     # BASIC INFORMATION
     # =====================================
 
     product_id = models.CharField(max_length=50, unique=True)
+
+    product_type = models.CharField(
+        max_length=50,
+        choices=PRODUCT_TYPE_CHOICES,
+        default="Regular Product"
+    )
+
     product_name = models.CharField(max_length=200)
 
     slug = models.SlugField(
@@ -19,7 +43,9 @@ class Product(models.Model):
     )
 
     brand = models.CharField(max_length=100, blank=True)
+
     category = models.CharField(max_length=100)
+
     subcategory = models.CharField(max_length=100, blank=True)
 
     description = models.TextField(blank=True)
@@ -34,7 +60,7 @@ class Product(models.Model):
     )
 
     sizes = models.CharField(
-        max_length=100,
+        max_length=200,
         blank=True,
         help_text="Example: XS, S, M, L, XL, XXL"
     )
@@ -60,7 +86,7 @@ class Product(models.Model):
     )
 
     # =====================================
-    # PRODUCT IMAGES
+    # PRODUCT IMAGE URLS
     # =====================================
 
     images = models.TextField(
@@ -73,6 +99,7 @@ class Product(models.Model):
     # =====================================
 
     stock_quantity = models.PositiveIntegerField(default=0)
+
     in_stock = models.BooleanField(default=False)
 
     # =====================================
@@ -80,7 +107,36 @@ class Product(models.Model):
     # =====================================
 
     affiliate_enabled = models.BooleanField(default=False)
+
     product_url = models.URLField(blank=True)
+
+    affiliate_platform = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name="Affiliate Platform"
+    )
+
+    COMMISSION_TYPE_CHOICES = [
+        ("Percentage", "Percentage (%)"),
+        ("Fixed", "Fixed Amount (₹)"),
+    ]
+
+    commission_type = models.CharField(
+        max_length=20,
+        choices=COMMISSION_TYPE_CHOICES,
+        default="Percentage",
+        verbose_name="Commission Type"
+    )
+
+    commission_value = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        validators=[
+            MinValueValidator(Decimal("0")),
+        ],
+        verbose_name="Commission Value"
+    )
 
     # =====================================
     # PRODUCT STATUS
@@ -139,11 +195,63 @@ class Product(models.Model):
     )
 
     # =====================================
+    # BEST SELLERS
+    # =====================================
+
+    is_best_seller = models.BooleanField(
+        default=False,
+        verbose_name="Show in Best Sellers"
+    )
+
+    # =====================================
     # TIMESTAMPS
     # =====================================
 
     created_at = models.DateTimeField(auto_now_add=True)
+
     updated_at = models.DateTimeField(auto_now=True)
+
+    # =====================================
+    # MODEL VALIDATION
+    # =====================================
+
+    def clean(self):
+
+        super().clean()
+
+        # Commission must not be negative
+        if self.commission_value is not None:
+
+            if self.commission_value < Decimal("0"):
+
+                raise ValidationError({
+                    "commission_value": (
+                        "Commission value cannot be negative."
+                    )
+                })
+
+        # Percentage commission must be between 0 and 100
+        if self.commission_type == "Percentage":
+
+            if self.commission_value > Decimal("100"):
+
+                raise ValidationError({
+                    "commission_value": (
+                        "Percentage commission cannot exceed 100%."
+                    )
+                })
+
+        # Validate commission type
+        valid_commission_types = [
+            choice[0]
+            for choice in self.COMMISSION_TYPE_CHOICES
+        ]
+
+        if self.commission_type not in valid_commission_types:
+
+            raise ValidationError({
+                "commission_type": "Please select a valid commission type."
+            })
 
     # =====================================
     # SAVE METHOD
@@ -151,10 +259,13 @@ class Product(models.Model):
 
     def save(self, *args, **kwargs):
 
-        # Automatically generate unique slug
+        # Validate model fields before saving
+        self.full_clean()
+
+        # Generate unique slug
         if not self.slug:
 
-            base_slug = slugify(self.product_name)
+            base_slug = slugify(self.product_name) or "product"
             unique_slug = base_slug
             counter = 1
 
@@ -167,19 +278,19 @@ class Product(models.Model):
 
             self.slug = unique_slug
 
-        # Automatically calculate discount
-        if self.mrp > 0:
+        # Calculate discount automatically
+        if self.mrp and self.mrp > 0:
 
             discount = (
                 (self.mrp - self.selling_price) / self.mrp
-            ) * 100
+            ) * Decimal("100")
 
             self.discount_percentage = max(
-                0,
-                min(100, discount)
+                Decimal("0"),
+                min(Decimal("100"), discount)
             )
 
-        # Automatically update stock status
+        # Update stock status
         self.in_stock = self.stock_quantity > 0
 
         super().save(*args, **kwargs)
@@ -191,6 +302,30 @@ class Product(models.Model):
         ordering = ["-created_at"]
         verbose_name = "Product"
         verbose_name_plural = "Products"
+
+
+# =========================================
+# AFFILIATE PLATFORMS
+# =========================================
+
+class AffiliatePlatform(models.Model):
+
+    name = models.CharField(
+        max_length=100,
+        unique=True
+    )
+
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Affiliate Platform"
+        verbose_name_plural = "Affiliate Platforms"
+
+    def __str__(self):
+        return self.name
 
 
 # =========================================
@@ -227,6 +362,14 @@ class TodayTopDeals(Product):
         proxy = True
         verbose_name = "Today's Top Deal"
         verbose_name_plural = "Today's Top Deals"
+
+
+class BestSellers(Product):
+
+    class Meta:
+        proxy = True
+        verbose_name = "Best Seller"
+        verbose_name_plural = "Best Sellers"
 
 
 # =========================================
