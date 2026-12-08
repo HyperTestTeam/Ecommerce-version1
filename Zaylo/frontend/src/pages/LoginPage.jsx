@@ -22,7 +22,6 @@ export default function LoginPage({ onSignin, onBack, notice }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Signup page nunchi vachina email and message
   const signupEmail = location.state?.email || "";
   const signupNotice = location.state?.notice || "";
 
@@ -68,11 +67,11 @@ export default function LoginPage({ onSignin, onBack, notice }) {
     try {
       setLoading(true);
 
-      // DJANGO LOGIN API
       const response = await fetch(API_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Accept: "application/json",
         },
         body: JSON.stringify({
           email,
@@ -80,14 +79,49 @@ export default function LoginPage({ onSignin, onBack, notice }) {
         }),
       });
 
-      const data = await response.json();
+      // READ RESPONSE AS TEXT
+      const responseText = await response.text();
+
+      let data;
+
+      // PARSE JSON RESPONSE
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error(
+          "Backend returned non-JSON response:",
+          responseText
+        );
+
+        throw new Error(
+          `Backend returned an HTML or invalid response. HTTP Status: ${response.status}. Check Django terminal.`
+        );
+      }
+
+      console.log("Login API Status:", response.status);
+      console.log("Login API Response:", data);
 
       // BACKEND ERROR
       if (!response.ok) {
+        console.error(
+          "========== BACKEND LOGIN DEBUG ERROR =========="
+        );
+
+        console.error("HTTP Status:", response.status);
+        console.error("Error:", data.error);
+        console.error("Debug Error:", data.debug_error);
+        console.error("Full Backend Response:", data);
+
+        console.error(
+          "==============================================="
+        );
+
         throw new Error(
+          data.debug_error ||
           data.error ||
           data.detail ||
-          "Invalid email or password."
+          data.message ||
+          "Login failed. Please try again."
         );
       }
 
@@ -99,18 +133,18 @@ export default function LoginPage({ onSignin, onBack, notice }) {
         !data.user.role
       ) {
         throw new Error(
-          "Invalid login response from server."
+          "Invalid login response. User details are missing."
         );
       }
 
       // VALIDATE JWT TOKENS
       if (!data.access || !data.refresh) {
         throw new Error(
-          "Login successful, but JWT tokens were not received. Please check Django login API."
+          "JWT tokens were not received. Please check Django login API."
         );
       }
 
-      const role = data.user.role;
+      const role = data.user.role.toLowerCase();
 
       if (!["admin", "customer"].includes(role)) {
         throw new Error(
@@ -118,14 +152,12 @@ export default function LoginPage({ onSignin, onBack, notice }) {
         );
       }
 
-      // USER + JWT TOKENS
+      // AUTHENTICATED USER
       const authenticatedUser = {
         id: data.user.id,
-        name: data.user.name,
+        name: data.user.name || "",
         email: data.user.email,
         role: role,
-
-        // JWT TOKENS
         access: data.access,
         refresh: data.refresh,
       };
@@ -136,7 +168,7 @@ export default function LoginPage({ onSignin, onBack, notice }) {
         );
       }
 
-      // SEND USER AND TOKENS TO APP.JSX
+      // SAVE LOGIN SESSION
       onSignin(authenticatedUser);
 
       // ROLE BASED NAVIGATION
@@ -153,7 +185,10 @@ export default function LoginPage({ onSignin, onBack, notice }) {
     } catch (err) {
       console.error("Login error:", err);
 
-      if (err instanceof TypeError) {
+      if (
+        err instanceof TypeError &&
+        err.message.toLowerCase().includes("fetch")
+      ) {
         setError(
           "Cannot connect to server. Please make sure Django backend is running."
         );
@@ -162,6 +197,7 @@ export default function LoginPage({ onSignin, onBack, notice }) {
           err.message || "Login failed. Please try again."
         );
       }
+
     } finally {
       setLoading(false);
     }

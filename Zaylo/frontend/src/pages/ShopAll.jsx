@@ -1,6 +1,13 @@
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { fetchProducts } from "../utils/store.js";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ShoppingBag,
+  RefreshCw,
+} from "lucide-react";
 import "./ShopAll.css";
 
 const categories = [
@@ -14,35 +21,30 @@ const categories = [
   "Kitchen",
 ];
 
+const PAGE_SIZE = 12;
+
 // ==========================================
-// GET PRODUCT IMAGES
+// PRODUCT IMAGES
 // ==========================================
 
 const getProductImages = (product) => {
   const images = [];
 
-  // Single image
   if (product?.image && typeof product.image === "string") {
     images.push(product.image);
   }
 
-  // Images stored as array or comma-separated URLs
   if (Array.isArray(product?.images)) {
     images.push(...product.images);
   } else if (typeof product?.images === "string") {
     images.push(
-      ...product.images
-        .split(",")
-        .map((image) => image.trim())
+      ...product.images.split(",").map((image) => image.trim())
     );
   }
 
-  // Uploaded ProductImage records from Django
   if (Array.isArray(product?.product_images)) {
     product.product_images.forEach((item) => {
-      if (item?.image) {
-        images.push(item.image);
-      }
+      if (item?.image) images.push(item.image);
     });
   }
 
@@ -50,34 +52,21 @@ const getProductImages = (product) => {
     ...new Set(
       images.filter(
         (image) =>
-          typeof image === "string" &&
-          image.trim() !== ""
+          typeof image === "string" && image.trim() !== ""
       )
     ),
   ];
 };
 
 // ==========================================
-// PRODUCT PRICE
+// PRODUCT DETAILS
 // ==========================================
 
 const getProductPrice = (product) =>
-  Number(
-    product?.selling_price ??
-    product?.present_price ??
-    0
-  );
+  Number(product?.selling_price ?? product?.present_price ?? 0);
 
 const getActualPrice = (product) =>
-  Number(
-    product?.mrp ??
-    product?.actual_price ??
-    0
-  );
-
-// ==========================================
-// DISCOUNT
-// ==========================================
+  Number(product?.mrp ?? product?.actual_price ?? 0);
 
 const calculateDiscount = (price, oldPrice) => {
   const current = Number(price);
@@ -85,19 +74,11 @@ const calculateDiscount = (price, oldPrice) => {
 
   if (!original || original <= current) return 0;
 
-  return Math.round(
-    ((original - current) / original) * 100
-  );
+  return Math.round(((original - current) / original) * 100);
 };
 
-// ==========================================
-// PRODUCT DETAILS
-// ==========================================
-
 const getProductName = (product) =>
-  product?.product_name ||
-  product?.name ||
-  "Untitled Product";
+  product?.product_name || product?.name || "Untitled Product";
 
 const getProductBrand = (product) =>
   product?.brand ||
@@ -106,53 +87,20 @@ const getProductBrand = (product) =>
   "ZAYLO";
 
 const getProductStock = (product) =>
-  Number(
-    product?.stock_quantity ??
-    product?.stock ??
-    0
-  );
-
-// ==========================================
-// PRODUCT TAG
-// ==========================================
+  Number(product?.stock_quantity ?? product?.stock ?? 0);
 
 const getProductTag = (product) => {
-  if (product?.is_flash_deal) {
-    return "FLASH DEAL";
-  }
-
-  if (product?.is_today_top_deal) {
-    return "DEAL OF THE DAY";
-  }
-
-  if (product?.is_trending) {
-    return "TRENDING";
-  }
-
-  if (product?.is_new_arrival) {
-    return "NEW ARRIVAL";
-  }
-
+  if (product?.is_flash_deal) return "FLASH DEAL";
+  if (product?.is_today_top_deal) return "DEAL OF THE DAY";
+  if (product?.is_trending) return "TRENDING";
+  if (product?.is_new_arrival) return "NEW ARRIVAL";
   return "CURATED PICK";
 };
 
-// ==========================================
-// NORMALIZE API RESPONSE
-// ==========================================
-
 const normalizeProducts = (data) => {
-  if (Array.isArray(data)) {
-    return data;
-  }
-
-  if (Array.isArray(data?.results)) {
-    return data.results;
-  }
-
-  if (Array.isArray(data?.products)) {
-    return data.products;
-  }
-
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.results)) return data.results;
+  if (Array.isArray(data?.products)) return data.products;
   return [];
 };
 
@@ -161,8 +109,9 @@ const normalizeProducts = (data) => {
 // ==========================================
 
 const ShopAll = () => {
-  const [products, setProducts] = useState([]);
+  const navigate = useNavigate();
 
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -172,14 +121,12 @@ const ShopAll = () => {
   const [selectedBrand, setSelectedBrand] =
     useState("All brands");
 
-  const [sortOrder, setSortOrder] =
-    useState("featured");
+  const [sortOrder, setSortOrder] = useState("featured");
 
-  const [visibleCount, setVisibleCount] =
-    useState(12);
+  const [currentPage, setCurrentPage] = useState(1);
 
   // ========================================
-  // FETCH PRODUCTS FROM DJANGO BACKEND
+  // FETCH PRODUCTS
   // ========================================
 
   useEffect(() => {
@@ -191,54 +138,35 @@ const ShopAll = () => {
         setLoadError("");
 
         const response = await fetchProducts();
-
         const backendProducts = normalizeProducts(response);
 
-        // Customer Shop All should show published products.
-        // Django API already filters status=True for customers.
         const publishedProducts = backendProducts.filter(
-          (product) =>
-            product &&
-            product.status !== false
+          (product) => product && product.status !== false
         );
 
         if (isMounted) {
           setProducts(publishedProducts);
         }
-
       } catch (error) {
-        console.error(
-          "Unable to fetch Shop All products:",
-          error
-        );
+        console.error("Shop All products error:", error);
 
         if (isMounted) {
           setProducts([]);
-
           setLoadError(
-            error?.message ||
-            "Unable to connect to the product server."
+            error?.message || "Unable to connect to ZAYLO store."
           );
         }
-
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        if (isMounted) setLoading(false);
       }
     };
 
     loadProducts();
 
-    // Refresh when product update event is dispatched
-    window.addEventListener(
-      "zaylo-products-updated",
-      loadProducts
-    );
+    window.addEventListener("zaylo-products-updated", loadProducts);
 
     return () => {
       isMounted = false;
-
       window.removeEventListener(
         "zaylo-products-updated",
         loadProducts
@@ -247,39 +175,38 @@ const ShopAll = () => {
   }, []);
 
   // ========================================
-  // DYNAMIC BRAND LIST
+  // DYNAMIC BRANDS
   // ========================================
 
-  const brands = useMemo(() => {
-    return [
+  const brands = useMemo(
+    () => [
       ...new Set(
         products
           .map(getProductBrand)
-          .filter(
-            (brand) => brand && brand !== "ZAYLO"
-          )
+          .filter((brand) => brand && brand !== "ZAYLO")
       ),
-    ];
-  }, [products]);
+    ],
+    [products]
+  );
 
   // ========================================
   // CATEGORY COUNTS
   // ========================================
 
-  const categoryCounts = useMemo(() => {
-    return categories.map((category) => ({
-      name: category,
-
-      count: products.filter(
-        (product) =>
-          product.category?.toLowerCase() ===
-          category.toLowerCase()
-      ).length,
-    }));
-  }, [products]);
+  const categoryCounts = useMemo(
+    () =>
+      categories.map((category) => ({
+        name: category,
+        count: products.filter(
+          (product) =>
+            product.category?.toLowerCase() === category.toLowerCase()
+        ).length,
+      })),
+    [products]
+  );
 
   // ========================================
-  // FILTER AND SORT PRODUCTS
+  // FILTER AND SORT
   // ========================================
 
   const filteredProducts = useMemo(() => {
@@ -295,23 +222,18 @@ const ShopAll = () => {
 
     if (selectedBrand !== "All brands") {
       result = result.filter(
-        (product) =>
-          getProductBrand(product) === selectedBrand
+        (product) => getProductBrand(product) === selectedBrand
       );
     }
 
     if (sortOrder === "low-high") {
       result.sort(
-        (a, b) =>
-          getProductPrice(a) - getProductPrice(b)
+        (a, b) => getProductPrice(a) - getProductPrice(b)
       );
-
     } else if (sortOrder === "high-low") {
       result.sort(
-        (a, b) =>
-          getProductPrice(b) - getProductPrice(a)
+        (a, b) => getProductPrice(b) - getProductPrice(a)
       );
-
     } else if (sortOrder === "newest") {
       result.sort(
         (a, b) =>
@@ -321,18 +243,32 @@ const ShopAll = () => {
     }
 
     return result;
+  }, [products, selectedCategory, selectedBrand, sortOrder]);
 
-  }, [
-    products,
-    selectedCategory,
-    selectedBrand,
-    sortOrder,
-  ]);
+  // ========================================
+  // PAGINATION
+  // ========================================
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / PAGE_SIZE)
+  );
+
+  const validPage = Math.min(currentPage, totalPages);
+
+  const startIndex = (validPage - 1) * PAGE_SIZE;
 
   const visibleProducts = filteredProducts.slice(
-    0,
-    visibleCount
+    startIndex,
+    startIndex + PAGE_SIZE
   );
+
+  const changePage = (page) => {
+    setCurrentPage(Math.max(1, Math.min(page, totalPages)));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const resetPage = () => setCurrentPage(1);
 
   // ========================================
   // FILTER HANDLERS
@@ -340,17 +276,46 @@ const ShopAll = () => {
 
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
-    setVisibleCount(12);
+    resetPage();
   };
 
+  // Brand selection OR page navigation
   const handleBrandChange = (event) => {
-    setSelectedBrand(event.target.value);
-    setVisibleCount(12);
+    const value = event.target.value;
+
+    // Special navigation options
+    if (value.startsWith("__page:")) {
+      const route = value.replace("__page:", "");
+
+      setSelectedBrand("All brands");
+      navigate(route);
+      return;
+    }
+
+    // Normal brand filtering
+    setSelectedBrand(value);
+    resetPage();
   };
 
   const handleSortChange = (event) => {
     setSortOrder(event.target.value);
-    setVisibleCount(12);
+    resetPage();
+  };
+
+  // ========================================
+  // PAGE NUMBERS
+  // ========================================
+
+  const getPageNumbers = () => {
+    const pages = [];
+    const start = Math.max(1, validPage - 2);
+    const end = Math.min(totalPages, validPage + 2);
+
+    for (let page = start; page <= end; page++) {
+      pages.push(page);
+    }
+
+    return pages;
   };
 
   // ========================================
@@ -360,12 +325,8 @@ const ShopAll = () => {
   return (
     <div className="shop-all-page">
 
-      {/* HEADER */}
-
       <div className="shop-all-header">
-
         <div className="header-text">
-
           <p className="eyebrow">
             THE ZAYLO EDIT / {products.length} PRODUCTS
           </p>
@@ -375,14 +336,16 @@ const ShopAll = () => {
           <p className="subtitle">
             A considered edit of things worth bringing home.
           </p>
-
         </div>
 
         <div className="header-controls">
-
           <span className="showing-text">
-            Showing {visibleProducts.length} of{" "}
-            {filteredProducts.length} finds
+            {filteredProducts.length > 0
+              ? `Showing ${startIndex + 1}–${Math.min(
+                  startIndex + PAGE_SIZE,
+                  filteredProducts.length
+                )} of ${filteredProducts.length} finds`
+              : "Showing 0 finds"}
           </span>
 
           <select
@@ -391,102 +354,103 @@ const ShopAll = () => {
             onChange={handleSortChange}
           >
             <option value="featured">Sort: Featured</option>
-            <option value="low-high">
-              Price: Low to High
-            </option>
-            <option value="high-low">
-              Price: High to Low
-            </option>
-            <option value="newest">
-              Newest First
-            </option>
+            <option value="low-high">Price: Low to High</option>
+            <option value="high-low">Price: High to Low</option>
+            <option value="newest">Newest First</option>
           </select>
-
         </div>
-
       </div>
-
-      {/* MAIN CONTENT */}
 
       <div className="shop-all-content">
 
-        {/* FILTER SIDEBAR */}
+        {/* SIDEBAR */}
 
         <aside className="filter-sidebar">
-
           <div className="filter-section">
-
             <h3>REFINE</h3>
 
             <ul className="category-list">
-
               <li
                 className={
-                  selectedCategory === "All Categories"
-                    ? "active"
-                    : ""
+                  selectedCategory === "All Categories" ? "active" : ""
                 }
-                onClick={() =>
-                  handleCategoryChange("All Categories")
-                }
+                onClick={() => handleCategoryChange("All Categories")}
               >
                 All Categories
-
-                <span className="count">
-                  {products.length}
-                </span>
+                <span className="count">{products.length}</span>
               </li>
 
               {categoryCounts.map((category) => (
-
                 <li
                   key={category.name}
                   className={
-                    selectedCategory === category.name
-                      ? "active"
-                      : ""
+                    selectedCategory === category.name ? "active" : ""
                   }
-                  onClick={() =>
-                    handleCategoryChange(category.name)
-                  }
+                  onClick={() => handleCategoryChange(category.name)}
                 >
                   {category.name}
-
-                  <span className="count">
-                    {category.count}
-                  </span>
-
+                  <span className="count">{category.count}</span>
                 </li>
-
               ))}
-
             </ul>
-
           </div>
 
-          <div className="filter-section border-top">
+          {/* BRAND + EXPLORE PAGES DROPDOWN */}
 
-            <h3>BRAND</h3>
+          <div className="filter-section border-top">
+            <h3>BRAND / EXPLORE</h3>
 
             <select
               className="brand-dropdown"
               value={selectedBrand}
               onChange={handleBrandChange}
             >
-              <option value="All brands">
-                All brands
-              </option>
+              <option value="All brands">All brands</option>
 
-              {brands.map((brand) => (
-                <option key={brand} value={brand}>
-                  {brand}
+              <optgroup label="YOUR BRANDS">
+                {brands.map((brand) => (
+                  <option key={brand} value={brand}>
+                    {brand}
+                  </option>
+                ))}
+              </optgroup>
+
+              <optgroup label="EXPLORE PAGES">
+                <option value="__page:/shop">
+                  All Products
                 </option>
-              ))}
 
+                <option value="__page:/trending">
+                  Trending Now
+                </option>
+
+                <option value="__page:/flash-deals">
+                  Flash Deals
+                </option>
+
+                <option value="__page:/best-sellers">
+                  Best Sellers
+                </option>
+
+                <option value="__page:/top-deals">
+                  Today's Top Deals
+                </option>
+              </optgroup>
             </select>
-
           </div>
 
+          <button
+            className="clear-filters-btn"
+            onClick={() => {
+              setSelectedCategory("All Categories");
+              setSelectedBrand("All brands");
+              setSortOrder("featured");
+              resetPage();
+            }}
+          >
+            <RefreshCw size={14} />
+            Clear filters
+          </button>
         </aside>
 
         {/* PRODUCT GRID */}
@@ -494,14 +458,11 @@ const ShopAll = () => {
         <main className="product-grid">
 
           {loading ? (
-
             <div className="shop-all-empty">
               <h3>Loading products...</h3>
               <p>Fetching products from ZAYLO store.</p>
             </div>
-
           ) : loadError ? (
-
             <div className="shop-all-empty">
               <h3>Unable to load products</h3>
               <p>{loadError}</p>
@@ -513,67 +474,49 @@ const ShopAll = () => {
                 Try again
               </button>
             </div>
-
           ) : visibleProducts.length > 0 ? (
-
             visibleProducts.map((product, index) => {
-
               const images = getProductImages(product);
 
               const price = getProductPrice(product);
               const oldPrice = getActualPrice(product);
 
-              const discount = calculateDiscount(
-                price,
-                oldPrice
-              );
+              const discount = calculateDiscount(price, oldPrice);
 
               const name = getProductName(product);
               const image = images[0];
 
-              const soldOut =
-                getProductStock(product) <= 0;
-
+              const soldOut = getProductStock(product) <= 0;
               const tag = getProductTag(product);
 
               return (
-
-                <div
+                <article
                   className="product-card"
                   key={
                     product.product_id ||
                     product.id ||
-                    index
+                    `${name}-${index}`
                   }
                 >
-
-                  {/* PRODUCT IMAGE */}
-
                   <div className="product-image-wrapper">
 
                     {image ? (
-
                       <img
                         src={image}
                         alt={name}
                         loading="lazy"
                         onError={(event) => {
-                          event.currentTarget.style.display =
-                            "none";
+                          event.currentTarget.style.display = "none";
                         }}
                       />
-
                     ) : (
-
                       <div className="shop-product-no-image">
+                        <ShoppingBag size={28} />
                         <span>No image available</span>
                       </div>
-
                     )}
 
-                    <span className="card-tag">
-                      {tag}
-                    </span>
+                    <span className="card-tag">{tag}</span>
 
                     {discount > 0 && (
                       <span className="discount-badge">
@@ -586,15 +529,11 @@ const ShopAll = () => {
                         SOLD OUT
                       </span>
                     )}
-
                   </div>
-
-                  {/* PRODUCT DETAILS */}
 
                   <div className="product-info">
 
                     <div className="brand-rating">
-
                       <span className="brand">
                         {getProductBrand(product)}
                       </span>
@@ -604,12 +543,9 @@ const ShopAll = () => {
                           ★ {product.rating}
                         </span>
                       )}
-
                     </div>
 
-                    <h3 className="product-name">
-                      {name}
-                    </h3>
+                    <h3 className="product-name">{name}</h3>
 
                     {product.description && (
                       <p className="shop-product-description">
@@ -618,15 +554,9 @@ const ShopAll = () => {
                     )}
 
                     <div className="price-action">
-
                       <div className="price-wrap">
-
-                        <span className="currency">
-                          ₹
-                        </span>
-
                         <span className="current-price">
-                          {price.toLocaleString("en-IN")}
+                          ₹{price.toLocaleString("en-IN")}
                         </span>
 
                         {oldPrice > price && (
@@ -634,7 +564,6 @@ const ShopAll = () => {
                             ₹{oldPrice.toLocaleString("en-IN")}
                           </span>
                         )}
-
                       </div>
 
                       <button
@@ -642,73 +571,90 @@ const ShopAll = () => {
                         type="button"
                         disabled={soldOut}
                         aria-label={`Add ${name} to cart`}
-                        title="Cart integration will be connected separately"
+                        title={
+                          soldOut
+                            ? "Out of stock"
+                            : "Cart integration will be connected separately"
+                        }
                       >
                         +
                       </button>
-
                     </div>
-
                   </div>
-
-                </div>
-
+                </article>
               );
             })
-
           ) : (
-
             <div className="shop-all-empty">
-
+              <ShoppingBag size={35} />
               <h3>No products found</h3>
 
               <p>
                 No published products are available in this category yet.
               </p>
 
-              {selectedCategory !== "All Categories" && (
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleCategoryChange("All Categories")
-                  }
-                >
-                  View all products
-                </button>
-
-              )}
-
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("All Categories");
+                  setSelectedBrand("All brands");
+                  resetPage();
+                }}
+              >
+                View all products
+              </button>
             </div>
-
           )}
-
         </main>
-
       </div>
 
-      {/* LOAD MORE */}
+      {/* PAGINATION */}
 
-      {!loading &&
-        !loadError &&
-        visibleCount < filteredProducts.length && (
+      {!loading && !loadError && totalPages > 1 && (
+        <div className="pagination-container">
 
-          <div className="load-more-container">
+          <button
+            className="pagination-arrow"
+            onClick={() => changePage(validPage - 1)}
+            disabled={validPage === 1}
+            aria-label="Previous page"
+          >
+            <ChevronLeft size={18} />
+            Previous
+          </button>
 
-            <button
-              className="load-more-btn"
-              type="button"
-              onClick={() =>
-                setVisibleCount((count) => count + 12)
-              }
-            >
-              Load more ⌄
-            </button>
-
+          <div className="pagination-numbers">
+            {getPageNumbers().map((page) => (
+              <button
+                key={page}
+                className={`pagination-number ${
+                  validPage === page ? "active" : ""
+                }`}
+                onClick={() => changePage(page)}
+              >
+                {page}
+              </button>
+            ))}
           </div>
 
-        )}
+          <button
+            className="pagination-arrow"
+            onClick={() => changePage(validPage + 1)}
+            disabled={validPage === totalPages}
+            aria-label="Next page"
+          >
+            Next
+            <ChevronRight size={18} />
+          </button>
 
+        </div>
+      )}
+
+      {!loading && !loadError && filteredProducts.length > 0 && (
+        <p className="pagination-info">
+          Page {validPage} of {totalPages}
+        </p>
+      )}
     </div>
   );
 };

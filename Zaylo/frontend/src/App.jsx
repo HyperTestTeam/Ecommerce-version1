@@ -8,7 +8,10 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-// Pages
+// =====================================
+// EXISTING PAGES
+// =====================================
+
 import LandingPage from "./pages/landingpage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
@@ -17,6 +20,30 @@ import ShopAll from "./pages/ShopAll.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
 import HelpCenter from "./pages/HelpCenter.jsx";
 
+// =====================================
+// PRODUCT SECTION PAGES
+// =====================================
+
+import TrendingNow from "./pages/TrendingNow.jsx";
+import FlashDeals from "./pages/FlashDeals.jsx";
+import BestSellers from "./pages/BestSellers.jsx";
+import TodayTopDeals from "./pages/TodayTopDeals.jsx";
+
+// =====================================
+// CUSTOMER NAVBAR LAYOUT
+// =====================================
+
+import CustomerLayout from "./Navbar/CustomerLayout.jsx";
+
+// =====================================
+// ZAYLO CHATBOT
+// =====================================
+
+import Chatbot from "./components/Chatbot.jsx";
+
+// =====================================
+// APP CONTENT
+// =====================================
 
 function AppContent() {
 
@@ -95,7 +122,7 @@ function AppContent() {
       JSON.stringify(authenticatedUser)
     );
 
-    // Store JWT tokens returned by Django
+    // Store JWT access token
     if (loggedInUser.access) {
 
       sessionStorage.setItem(
@@ -104,6 +131,7 @@ function AppContent() {
       );
     }
 
+    // Store JWT refresh token
     if (loggedInUser.refresh) {
 
       sessionStorage.setItem(
@@ -142,7 +170,9 @@ function AppContent() {
 
       <Routes>
 
-        {/* LANDING PAGE */}
+        {/* =================================
+            LANDING PAGE
+        ================================= */}
 
         <Route
           path="/"
@@ -150,7 +180,9 @@ function AppContent() {
         />
 
 
-        {/* LOGIN PAGE */}
+        {/* =================================
+            LOGIN PAGE
+        ================================= */}
 
         <Route
           path="/login"
@@ -175,7 +207,9 @@ function AppContent() {
         />
 
 
-        {/* SIGNUP PAGE */}
+        {/* =================================
+            SIGNUP PAGE
+        ================================= */}
 
         <Route
           path="/signup"
@@ -199,18 +233,25 @@ function AppContent() {
         />
 
 
-        {/* CUSTOMER HOME PAGE */}
+        {/* =================================
+            CUSTOMER ROUTES
+            CHATBOT STARTS FROM HOME
+            AND CONTINUES ON CUSTOMER PAGES
+        ================================= */}
 
         <Route
-          path="/home"
           element={
 
             user?.role === "customer" ? (
 
-              <HomePage
-                user={user}
-                onLogout={handleLogout}
-              />
+              <>
+                <CustomerLayout
+                  user={user}
+                  onLogout={handleLogout}
+                />
+
+                <Chatbot />
+              </>
 
             ) : user?.role === "admin" ? (
 
@@ -222,26 +263,76 @@ function AppContent() {
 
             )
           }
-        />
+        >
+
+          {/* CUSTOMER HOME */}
+
+          <Route
+            path="/home"
+            element={
+              <HomePage
+                user={user}
+                onLogout={handleLogout}
+              />
+            }
+          />
 
 
-        {/* SHOP ALL */}
+          {/* SHOP ALL */}
 
-        <Route
-          path="/shop"
-          element={<ShopAll />}
-        />
-
-
-        {/* HELP CENTER */}
-
-        <Route
-          path="/help-center"
-          element={<HelpCenter />}
-        />
+          <Route
+            path="/shop"
+            element={<ShopAll />}
+          />
 
 
-        {/* ADMIN DASHBOARD */}
+          {/* TRENDING NOW */}
+
+          <Route
+            path="/trending"
+            element={<TrendingNow />}
+          />
+
+
+          {/* FLASH DEALS */}
+
+          <Route
+            path="/flash-deals"
+            element={<FlashDeals />}
+          />
+
+
+          {/* BEST SELLERS */}
+
+          <Route
+            path="/best-sellers"
+            element={<BestSellers />}
+          />
+
+
+          {/* TODAY'S TOP DEALS */}
+
+          <Route
+            path="/top-deals"
+            element={<TodayTopDeals />}
+          />
+
+
+          {/* HELP CENTER */}
+
+          <Route
+            path="/help-center"
+            element={<HelpCenter />}
+          />
+
+        </Route>
+
+
+        {/* =================================
+            ADMIN DASHBOARD
+            NO CUSTOMER NAVBAR
+            NO CHATBOT
+        ================================= */}
 
         <Route
           path="/admin"
@@ -267,7 +358,9 @@ function AppContent() {
         />
 
 
-        {/* INVALID ROUTE */}
+        {/* =================================
+            INVALID ROUTE
+        ================================= */}
 
         <Route
           path="*"

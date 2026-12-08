@@ -13,6 +13,38 @@ function getAccessToken() {
 }
 
 // ==========================================
+// API ERROR HANDLER
+// ==========================================
+
+function getErrorMessage(data) {
+  if (!data) return "Something went wrong.";
+
+  if (typeof data === "string") {
+    return data;
+  }
+
+  if (data.detail) {
+    return data.detail;
+  }
+
+  if (data.error) {
+    return data.error;
+  }
+
+  return Object.entries(data)
+    .map(([key, value]) => {
+      const message = Array.isArray(value)
+        ? value.join(", ")
+        : typeof value === "object"
+          ? JSON.stringify(value)
+          : String(value);
+
+      return `${key}: ${message}`;
+    })
+    .join("\n");
+}
+
+// ==========================================
 // COMMON API REQUEST
 // ==========================================
 
@@ -20,12 +52,13 @@ async function apiRequest(endpoint, options = {}) {
   const token = getAccessToken();
 
   const headers = {
+    Accept: "application/json",
     ...(options.headers || {}),
   };
 
-  // FormData ki Content-Type manually set cheyyakudadhu.
-  // Browser automatic ga multipart boundary add chesthundhi.
-  if (!(options.body instanceof FormData)) {
+  const isFormData = options.body instanceof FormData;
+
+  if (!isFormData && options.body !== undefined) {
     headers["Content-Type"] = "application/json";
   }
 
@@ -41,16 +74,32 @@ async function apiRequest(endpoint, options = {}) {
       headers,
     });
   } catch (error) {
+    console.error("Backend connection error:", error);
+
     throw new Error(
-      "Backend server connect avvaledhu. Django server running lo undho check cheyyi."
+      "Django backend connect avvaledhu. Backend server running lo undho check cheyyi."
     );
+  }
+
+  if (response.status === 204) {
+    if (!response.ok) {
+      throw new Error("Request failed.");
+    }
+
+    return null;
   }
 
   const contentType = response.headers.get("content-type") || "";
 
-  const data = contentType.includes("application/json")
-    ? await response.json()
-    : await response.text();
+  let data;
+
+  try {
+    data = contentType.includes("application/json")
+      ? await response.json()
+      : await response.text();
+  } catch {
+    data = null;
+  }
 
   if (!response.ok) {
     if (response.status === 401) {
@@ -65,42 +114,56 @@ async function apiRequest(endpoint, options = {}) {
       );
     }
 
-    const message =
-      typeof data === "object"
-        ? data.error ||
-          data.detail ||
-          Object.entries(data)
-            .map(([key, value]) => {
-              return `${key}: ${
-                Array.isArray(value) ? value.join(", ") : value
-              }`;
-            })
-            .join("\n")
-        : data;
+    if (response.status === 404) {
+      throw new Error("Requested product or API endpoint not found.");
+    }
 
-    throw new Error(message || "Something went wrong.");
+    throw new Error(getErrorMessage(data) || "Something went wrong.");
   }
 
   return data;
 }
 
 // ==========================================
+// PRODUCT RESPONSE NORMALIZER
+// Supports normal list and paginated DRF response
+// ==========================================
+
+function getProductArray(data) {
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  if (Array.isArray(data?.results)) {
+    return data.results;
+  }
+
+  if (Array.isArray(data?.data)) {
+    return data.data;
+  }
+
+  return [];
+}
+
+// ==========================================
 // PRODUCT API
 // ==========================================
 
-// Get all published products
+// Fetch products
 export async function fetchProducts() {
-  return apiRequest("/products/");
+  const data = await apiRequest("/products/");
+
+  return getProductArray(data);
 }
 
-// Get one product
+// Fetch one product
 export async function fetchProduct(productId) {
   return apiRequest(
     `/products/${encodeURIComponent(productId)}/`
   );
 }
 
-// Add product
+// Create product
 export async function createProduct(formData) {
   if (!(formData instanceof FormData)) {
     throw new Error("Product data must be sent using FormData.");
@@ -142,19 +205,23 @@ export async function deleteProduct(productId) {
 // ==========================================
 
 export async function fetchTrendingProducts() {
-  return apiRequest("/products/trending/");
+  const data = await apiRequest("/products/trending/");
+  return getProductArray(data);
 }
 
 export async function fetchFlashDeals() {
-  return apiRequest("/products/flash-deals/");
+  const data = await apiRequest("/products/flash-deals/");
+  return getProductArray(data);
 }
 
 export async function fetchMostSharedDeals() {
-  return apiRequest("/products/most-shared/");
+  const data = await apiRequest("/products/most-shared/");
+  return getProductArray(data);
 }
 
 export async function fetchTodayTopDeals() {
-  return apiRequest("/products/today-top-deals/");
+  const data = await apiRequest("/products/today-top-deals/");
+  return getProductArray(data);
 }
 
 // ==========================================
@@ -169,9 +236,8 @@ export async function fetchProductImages(productId) {
 
 // ==========================================
 // LEGACY LOCAL STORAGE HELPERS
-// Temporary compatibility for existing components.
-// We will remove localStorage product usage when
-// StoreComponents.jsx is connected to the backend.
+// Kept only for components still using them.
+// Product CRUD above uses Django backend.
 // ==========================================
 
 function readArray(keys, searchWord) {

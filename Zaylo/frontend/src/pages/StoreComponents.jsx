@@ -1,5 +1,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
+
 import {
   ShoppingBag,
   Package,
@@ -16,6 +17,7 @@ import {
   Pencil,
   Upload,
   Images,
+  Check,
 } from "lucide-react";
 
 import {
@@ -29,6 +31,17 @@ import "./StoreComponents.css";
 
 const MIN_PRODUCT_IMAGES = 3;
 const MAX_PRODUCT_IMAGES = 6;
+
+const DEFAULT_PLATFORMS = [
+  "ZayloPe",
+  "Amazon",
+  "Flipkart",
+  "Meesho",
+  "Myntra",
+  "Ajio",
+];
+
+const ADD_PLATFORM_VALUE = "__add_new_platform__";
 
 const categoryOptions = [
   "Fashion",
@@ -83,39 +96,86 @@ const getImages = (product) => {
   const urlImages = Array.isArray(product?.images)
     ? product.images
     : typeof product?.images === "string"
-      ? product.images.split(",").map((item) => item.trim()).filter(Boolean)
+      ? product.images
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean)
       : [];
 
   const uploadedImages = getUploadedImageRecords(product)
     .map((item) => item?.image)
     .filter(Boolean);
 
-  return [
-    ...new Set([
-      ...uploadedImages,
-      ...urlImages,
-    ]),
-  ];
+  return [...new Set([...uploadedImages, ...urlImages])];
 };
+
+// ==========================================
+// PRODUCT TYPE MAPPING
+// ==========================================
+
+const getProductType = (product) => {
+  // Prefer backend product_type when available.
+  if (product?.product_type) {
+    return product.product_type;
+  }
+
+  if (product?.is_best_seller) return "Best Seller";
+  if (product?.is_trending) return "Trending";
+  if (product?.is_flash_deal) return "Flash Deal";
+  if (product?.is_today_top_deal) return "Top Deals Today";
+
+  return "Regular Product";
+};
+
+const getProductTypeFlags = (type) => ({
+  is_trending: type === "Trending",
+  is_flash_deal: type === "Flash Deal",
+  is_today_top_deal: type === "Top Deals Today",
+  is_best_seller: type === "Best Seller",
+});
+
+// ==========================================
+// EMPTY PRODUCT FORM
+// ==========================================
 
 const emptyProductForm = () => ({
   type: "Regular Product",
+
   product_name: "",
   description: "",
+
   imageUrls: "",
   newImages: [],
   existingImages: [],
   deletedImageIds: [],
+
   mrp: "",
   selling_price: "",
+
   category: "Fashion",
   subcategory: "Men",
+
   stock: "",
   fabric_type: "",
   sizes: "",
+
   affiliate_marketing: "No",
+  product_url: "",
+
+  // Platform and commission type are separate fields.
+  affiliate_platform: "ZayloPe",
+  commission_type: "Percentage",
+  commission_value: "",
+
+  // Used only for the platform selector UI.
+  custom_platforms: [],
+
   published: true,
 });
+
+// ==========================================
+// IMAGE HELPERS
+// ==========================================
 
 const getFormImageCount = (form) => {
   const existingCount = form.existingImages.length;
@@ -161,15 +221,45 @@ const getImagePreviewItems = (form) => {
 const makeProductId = () =>
   `ZAYLO-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
+// ==========================================
+// NORMALIZE PRODUCT FROM BACKEND
+// ==========================================
+
 const normalizeProduct = (product) => ({
   ...product,
+
   stock: getStock(product),
+
   fabric_type:
-    product.quality_fabric_type || product.fabric_type || "",
-  affiliate_marketing: product.affiliate_enabled ? "Yes" : "No",
+    product.quality_fabric_type ||
+    product.fabric_type ||
+    "",
+
+  affiliate_marketing: product.affiliate_enabled
+    ? "Yes"
+    : "No",
+
+  product_url: product.product_url || "",
+
+  affiliate_platform: product.affiliate_platform || "ZayloPe",
+
+  commission_type: product.commission_type || "Percentage",
+
+  commission_value: product.commission_value ?? "",
+
+  custom_platforms: Array.isArray(product.custom_platforms)
+    ? product.custom_platforms
+    : [],
+
   published: Boolean(product.status),
-  status: product.status ? "Published" : "Draft",
-  type: product.type || "Regular Product",
+
+  status: Boolean(product.status),
+
+  status_label: product.status
+    ? "Published"
+    : "Draft",
+
+  type: getProductType(product),
 });
 
 // ==========================================
@@ -184,17 +274,61 @@ function buildProductFormData(form, productId) {
   data.append("description", form.description.trim());
   data.append("category", form.category);
   data.append("subcategory", form.subcategory || "");
+
   data.append("mrp", String(Number(form.mrp)));
   data.append("selling_price", String(Number(form.selling_price)));
   data.append("stock_quantity", String(Number(form.stock)));
+
   data.append("quality_fabric_type", form.fabric_type.trim());
   data.append("sizes", form.sizes.trim());
+
+  // Product type: send the backend choice value.
+  data.append("product_type", form.type);
+
+  // Affiliate fields.
+  const affiliateEnabled = form.affiliate_marketing === "Yes";
+
+  data.append("affiliate_enabled", String(affiliateEnabled));
+
   data.append(
-    "affiliate_enabled",
-    String(form.affiliate_marketing === "Yes")
+    "product_url",
+    affiliateEnabled ? form.product_url.trim() : ""
   );
+
+  data.append(
+    "affiliate_platform",
+    affiliateEnabled ? (form.affiliate_platform || "").trim() : ""
+  );
+
+  // commission_type must be Percentage or Fixed.
+  data.append(
+    "commission_type",
+    form.commission_type || "Percentage"
+  );
+
+  data.append(
+    "commission_value",
+    String(
+      affiliateEnabled
+        ? Number(form.commission_value || 0)
+        : 0
+    )
+  );
+
+  // Do not send custom_platforms.
+  // Product model stores the selected platform in affiliate_platform.
+
   data.append("status", String(Boolean(form.published)));
 
+  // Product type flags.
+  const typeFlags = getProductTypeFlags(form.type);
+
+  data.append("is_trending", String(typeFlags.is_trending));
+  data.append("is_flash_deal", String(typeFlags.is_flash_deal));
+  data.append("is_today_top_deal", String(typeFlags.is_today_top_deal));
+  data.append("is_best_seller", String(typeFlags.is_best_seller));
+
+  // Image URLs.
   const imageUrls = (form.imageUrls || "")
     .split(/\r?\n|,/)
     .map((url) => url.trim())
@@ -202,10 +336,12 @@ function buildProductFormData(form, productId) {
 
   data.append("images", imageUrls.join(","));
 
+  // Uploaded images.
   form.newImages.forEach((item) => {
     data.append("uploaded_images", item.file);
   });
 
+  // Deleted image IDs.
   if (form.deletedImageIds.length) {
     data.append(
       "delete_image_ids",
@@ -255,6 +391,43 @@ function validateProductForm(form) {
     return "Enter a valid stock quantity.";
   }
 
+  if (form.affiliate_marketing === "Yes") {
+    if (!form.product_url.trim()) {
+      return "Please enter the affiliate product URL.";
+    }
+
+    try {
+      const parsedUrl = new URL(form.product_url);
+
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        return "Affiliate URL must start with http:// or https://.";
+      }
+    } catch {
+      return "Please enter a valid affiliate product URL.";
+    }
+
+    if (!form.affiliate_platform?.trim()) {
+      return "Please select an affiliate platform.";
+    }
+
+    if (!["Percentage", "Fixed"].includes(form.commission_type)) {
+      return "Please select a valid commission type.";
+    }
+
+    const commission = Number(form.commission_value);
+
+    if (!Number.isFinite(commission) || commission <= 0) {
+      return "Commission value must be greater than 0.";
+    }
+
+    if (
+      form.commission_type === "Percentage" &&
+      commission > 100
+    ) {
+      return "Percentage commission cannot exceed 100%.";
+    }
+  }
+
   return "";
 }
 
@@ -270,10 +443,7 @@ function ImagePreviewGrid({ form, onRemove }) {
   return (
     <div className="store-image-preview-grid">
       {images.map((item, index) => (
-        <div
-          className="store-image-preview"
-          key={item.key}
-        >
+        <div className="store-image-preview" key={item.key}>
           <img
             src={item.src}
             alt={`Product preview ${index + 1}`}
@@ -295,6 +465,10 @@ function ImagePreviewGrid({ form, onRemove }) {
     </div>
   );
 }
+
+// ==========================================
+// ADD IMAGE FILES
+// ==========================================
 
 function addFilesToForm(form, files) {
   const currentCount = getFormImageCount(form);
@@ -326,13 +500,19 @@ function addFilesToForm(form, files) {
   };
 }
 
+// ==========================================
+// REMOVE IMAGE
+// ==========================================
+
 function removeImageFromForm(form, item) {
   if (item.kind === "existing") {
     return {
       ...form,
+
       existingImages: form.existingImages.filter(
         (image) => image.id !== item.id
       ),
+
       deletedImageIds: [
         ...form.deletedImageIds,
         item.id,
@@ -349,6 +529,7 @@ function removeImageFromForm(form, item) {
 
     return {
       ...form,
+
       newImages: form.newImages.filter(
         (_, index) => index !== item.index
       ),
@@ -357,6 +538,7 @@ function removeImageFromForm(form, item) {
 
   return {
     ...form,
+
     imageUrls: form.imageUrls
       .split(/\r?\n|,/)
       .map((url) => url.trim())
@@ -380,32 +562,58 @@ function productToForm(product) {
   const urlImages = Array.isArray(product.images)
     ? product.images
     : typeof product.images === "string"
-      ? product.images.split(",").map((item) => item.trim()).filter(Boolean)
+      ? product.images
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean)
       : [];
 
   return {
     ...emptyProductForm(),
-    type: product.type || "Regular Product",
+
+    type: getProductType(product),
+
     product_name: product.product_name || "",
     description: product.description || "",
+
     existingImages: uploadedImages,
     imageUrls: urlImages.join("\n"),
+
     mrp: String(getActualPrice(product) || ""),
     selling_price: String(getPrice(product) || ""),
+
     category: product.category || "Fashion",
+
     subcategory:
       product.subcategory ||
       subcategoryOptions[product.category]?.[0] ||
       "",
+
     stock: String(getStock(product)),
+
     fabric_type:
       product.quality_fabric_type ||
       product.fabric_type ||
       "",
+
     sizes: Array.isArray(product.sizes)
       ? product.sizes.join(", ")
       : product.sizes || "",
-    affiliate_marketing: product.affiliate_enabled ? "Yes" : "No",
+
+    affiliate_marketing: product.affiliate_enabled
+      ? "Yes"
+      : "No",
+
+    product_url: product.product_url || "",
+
+    affiliate_platform: product.affiliate_platform || "ZayloPe",
+
+    commission_type: product.commission_type || "Percentage",
+
+    commission_value: product.commission_value ?? "",
+
+    custom_platforms: [],
+
     published: Boolean(product.status),
   };
 }
@@ -476,6 +684,7 @@ export function Brand({ light = false }) {
       <span className="store-brand-icon">
         <ShoppingBag size={18} />
       </span>
+
       <span className="store-brand-name">ZAYLO</span>
     </div>
   );
@@ -490,11 +699,282 @@ export function Stat({ icon: Icon, label, value, change }) {
     <article className="stat-card">
       <div className="stat-top">
         <span>{label}</span>
-        <i>{Icon ? <Icon size={17} /> : <Package size={17} />}</i>
+
+        <i>
+          {Icon ? <Icon size={17} /> : <Package size={17} />}
+        </i>
       </div>
+
       <strong>{value}</strong>
       <small>{change}</small>
     </article>
+  );
+}
+
+// ==========================================
+// PRODUCT TYPE OPTIONS
+// ==========================================
+
+function ProductTypeOptions() {
+  return (
+    <>
+      <option value="Regular Product">Regular Product</option>
+      <option value="New Arrival">New Arrival</option>
+      <option value="Trending">Trending</option>
+      <option value="Flash Deal">Flash Deal</option>
+      <option value="Top Deals Today">Top Deals Today</option>
+      <option value="Best Seller">Best Seller</option>
+    </>
+  );
+}
+
+// ==========================================
+// AFFILIATE MARKETING
+// ==========================================
+
+function AffiliateMarketingFields({ form, setForm }) {
+  const [showAddPlatform, setShowAddPlatform] = useState(false);
+  const [newPlatform, setNewPlatform] = useState("");
+
+  const customPlatforms = Array.isArray(form.custom_platforms)
+    ? form.custom_platforms
+    : [];
+
+  const platforms = [
+    ...new Set([
+      ...DEFAULT_PLATFORMS,
+      ...customPlatforms,
+      ...(form.affiliate_platform ? [form.affiliate_platform] : []),
+    ]),
+  ];
+
+  const update = (field, value) => {
+    setForm((old) => ({
+      ...old,
+      [field]: value,
+    }));
+  };
+
+  const handlePlatformChange = (value) => {
+    if (value === ADD_PLATFORM_VALUE) {
+      setShowAddPlatform(true);
+      setNewPlatform("");
+      return;
+    }
+
+    update("affiliate_platform", value);
+    setShowAddPlatform(false);
+  };
+
+  const addPlatform = () => {
+    const name = newPlatform.trim();
+
+    if (!name) return;
+
+    const existingPlatform = platforms.find(
+      (platform) =>
+        platform.toLowerCase() === name.toLowerCase()
+    );
+
+    const selectedPlatform = existingPlatform || name;
+
+    update("affiliate_platform", selectedPlatform);
+
+    if (!existingPlatform) {
+      setForm((old) => ({
+        ...old,
+        custom_platforms: [
+          ...(old.custom_platforms || []),
+          selectedPlatform,
+        ],
+      }));
+    }
+
+    setNewPlatform("");
+    setShowAddPlatform(false);
+  };
+
+  const cancelAddPlatform = () => {
+    setNewPlatform("");
+    setShowAddPlatform(false);
+
+    if (!form.affiliate_platform) {
+      update("affiliate_platform", "ZayloPe");
+    }
+  };
+
+  return (
+    <div className="store-form-field store-form-span-2 store-affiliate-manager">
+      <label className="store-affiliate-enable">
+        <span>Affiliate Marketing</span>
+
+        <select
+          name="affiliate_marketing"
+          value={form.affiliate_marketing}
+          onChange={(event) =>
+            update("affiliate_marketing", event.target.value)
+          }
+        >
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+        </select>
+      </label>
+
+      {form.affiliate_marketing === "Yes" && (
+        <div className="store-affiliate-details">
+          <label className="store-form-field">
+            <span>Affiliate Product URL *</span>
+
+            <input
+              type="url"
+              value={form.product_url}
+              onChange={(event) =>
+                update("product_url", event.target.value)
+              }
+              placeholder="https://example.com/product-link"
+              required
+            />
+
+            <small>
+              Enter the product or affiliate link.
+            </small>
+          </label>
+
+          <div className="store-form-grid store-affiliate-commission-grid">
+            {/* AFFILIATE PLATFORM */}
+
+            <div className="store-form-field">
+              <label htmlFor="affiliate-platform">
+                Affiliate Platform *
+              </label>
+
+              <select
+                id="affiliate-platform"
+                value={form.affiliate_platform || "ZayloPe"}
+                onChange={(event) =>
+                  handlePlatformChange(event.target.value)
+                }
+              >
+                {platforms.map((platform) => (
+                  <option key={platform} value={platform}>
+                    {platform}
+                  </option>
+                ))}
+
+                <option value={ADD_PLATFORM_VALUE}>
+                  + Add New Platform
+                </option>
+              </select>
+
+              <small>
+                Select the affiliate platform.
+              </small>
+
+              {showAddPlatform && (
+                <div className="store-add-platform-box">
+                  <input
+                    type="text"
+                    value={newPlatform}
+                    onChange={(event) =>
+                      setNewPlatform(event.target.value)
+                    }
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        addPlatform();
+                      }
+
+                      if (event.key === "Escape") {
+                        cancelAddPlatform();
+                      }
+                    }}
+                    placeholder="Enter new platform name"
+                    autoFocus
+                  />
+
+                  <div className="store-add-platform-actions">
+                    <button
+                      type="button"
+                      onClick={addPlatform}
+                      disabled={!newPlatform.trim()}
+                    >
+                      <Check size={15} />
+                      Add Platform
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={cancelAddPlatform}
+                    >
+                      <X size={15} />
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* COMMISSION TYPE */}
+
+            <label className="store-form-field">
+              <span>Commission Type *</span>
+
+              <select
+                name="commission_type"
+                value={form.commission_type || "Percentage"}
+                onChange={(event) =>
+                  update("commission_type", event.target.value)
+                }
+              >
+                <option value="Percentage">Percentage (%)</option>
+                <option value="Fixed">Fixed Amount (₹)</option>
+              </select>
+
+              <small>
+                Choose percentage-based or fixed commission.
+              </small>
+            </label>
+
+            {/* COMMISSION VALUE */}
+
+            <label className="store-form-field">
+              <span>
+                {form.commission_type === "Fixed"
+                  ? "Commission Amount (₹) *"
+                  : "Commission Percentage (%) *"}
+              </span>
+
+              <input
+                type="number"
+                min="0.01"
+                max={
+                  form.commission_type === "Percentage"
+                    ? "100"
+                    : undefined
+                }
+                step="0.01"
+                value={form.commission_value}
+                onChange={(event) =>
+                  update("commission_value", event.target.value)
+                }
+                placeholder={
+                  form.commission_type === "Fixed"
+                    ? "Example: 250"
+                    : "Example: 10"
+                }
+                required
+              />
+
+              <small>
+                {form.commission_type === "Fixed"
+                  ? "Enter the fixed commission amount in rupees."
+                  : "Enter commission percentage between 0 and 100."}
+              </small>
+            </label>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -535,7 +1015,6 @@ export function ProductDetailsForm({
 
     try {
       const formData = buildProductFormData(form);
-
       const product = await createProduct(formData);
 
       setSavedProduct(normalizeProduct(product));
@@ -548,6 +1027,7 @@ export function ProductDetailsForm({
       setShowSuccess(true);
     } catch (saveError) {
       console.error("Product create error:", saveError);
+
       setError(
         saveError.message || "Unable to save product."
       );
@@ -572,6 +1052,7 @@ export function ProductDetailsForm({
         <div>
           <span className="eyebrow">PRODUCT MANAGEMENT</span>
           <h2>Add a new product</h2>
+
           <p>
             Enter product information and publish it to your storefront.
           </p>
@@ -586,22 +1067,20 @@ export function ProductDetailsForm({
         <div className="store-form-grid">
           <label className="store-form-field">
             <span>Product Type *</span>
+
             <select
               name="type"
               value={form.type}
               onChange={updateField}
               required
             >
-              <option>Regular Product</option>
-              <option>New Arrival</option>
-              <option>Trending</option>
-              <option value="TopdealsToday">Top Deals Today</option>
-              <option>Best Seller</option>
+              <ProductTypeOptions />
             </select>
           </label>
 
           <label className="store-form-field">
             <span>Product name *</span>
+
             <input
               name="product_name"
               value={form.product_name}
@@ -614,6 +1093,7 @@ export function ProductDetailsForm({
 
           <label className="store-form-field">
             <span>Category *</span>
+
             <select
               name="category"
               value={form.category}
@@ -628,17 +1108,22 @@ export function ProductDetailsForm({
 
           <label className="store-form-field">
             <span>Subcategory *</span>
+
             <select
               name="subcategory"
               value={form.subcategory}
               onChange={updateField}
               required
             >
-              {(subcategoryOptions[form.category] || []).map((item) => (
-                <option key={item}>{item}</option>
-              ))}
+              {(subcategoryOptions[form.category] || []).map(
+                (item) => (
+                  <option key={item}>{item}</option>
+                )
+              )}
             </select>
           </label>
+
+          {/* PRODUCT IMAGES */}
 
           <div className="store-form-field store-form-span-2 store-image-manager">
             <span>
@@ -649,9 +1134,11 @@ export function ProductDetailsForm({
             <label className="store-image-upload">
               <Upload size={19} />
               <b>Choose product images</b>
+
               <small>
                 JPG, PNG or WEBP. Original image files upload to the backend.
               </small>
+
               <input
                 type="file"
                 accept="image/*"
@@ -663,6 +1150,7 @@ export function ProductDetailsForm({
 
             <label className="store-form-field store-image-url-field">
               <span>Add image URLs</span>
+
               <textarea
                 name="imageUrls"
                 value={form.imageUrls}
@@ -674,23 +1162,24 @@ export function ProductDetailsForm({
 
             <div className="store-image-count">
               Images added: <b>{imageCount}/{MAX_PRODUCT_IMAGES}</b>
+
               <small>
                 Add at least {MIN_PRODUCT_IMAGES} images to save this product.
               </small>
             </div>
 
-            <ImagePreviewGrid
-              form={form}
-              onRemove={removeImage}
-            />
+            <ImagePreviewGrid form={form} onRemove={removeImage} />
 
             <small>
               You can combine uploaded images and image URLs.
             </small>
           </div>
 
+          {/* DESCRIPTION */}
+
           <label className="store-form-field store-form-span-2">
             <span>Description</span>
+
             <textarea
               name="description"
               value={form.description}
@@ -700,8 +1189,11 @@ export function ProductDetailsForm({
             />
           </label>
 
+          {/* PRICES */}
+
           <label className="store-form-field">
             <span>Actual price (₹) *</span>
+
             <input
               name="mrp"
               type="number"
@@ -716,6 +1208,7 @@ export function ProductDetailsForm({
 
           <label className="store-form-field">
             <span>Present price (₹) *</span>
+
             <input
               name="selling_price"
               type="number"
@@ -728,8 +1221,11 @@ export function ProductDetailsForm({
             />
           </label>
 
+          {/* STOCK */}
+
           <label className="store-form-field">
             <span>Stock quantity *</span>
+
             <input
               name="stock"
               type="number"
@@ -744,6 +1240,7 @@ export function ProductDetailsForm({
 
           <label className="store-form-field">
             <span>Fabric / quality type</span>
+
             <input
               name="fabric_type"
               value={form.fabric_type}
@@ -754,26 +1251,20 @@ export function ProductDetailsForm({
 
           <label className="store-form-field">
             <span>Available sizes</span>
+
             <input
               name="sizes"
               value={form.sizes}
               onChange={updateField}
               placeholder="S, M, L, XL"
             />
+
             <small>Separate sizes with commas.</small>
           </label>
 
-          <label className="store-form-field">
-            <span>Affiliate marketing</span>
-            <select
-              name="affiliate_marketing"
-              value={form.affiliate_marketing}
-              onChange={updateField}
-            >
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-            </select>
-          </label>
+          <AffiliateMarketingFields form={form} setForm={setForm} />
+
+          {/* PUBLISH */}
 
           <label className="store-publish-field store-form-span-2">
             <input
@@ -782,8 +1273,10 @@ export function ProductDetailsForm({
               checked={form.published}
               onChange={updateField}
             />
+
             <span>
               <b>Publish to Website</b>
+
               <small>
                 Enabled products can be shown in the customer storefront.
               </small>
@@ -798,16 +1291,14 @@ export function ProductDetailsForm({
         )}
 
         <div className="store-form-actions">
-          <button
-            className="add-product"
-            type="submit"
-            disabled={saving}
-          >
+          <button className="add-product" type="submit" disabled={saving}>
             <Save size={15} />
             {saving ? "Saving..." : "Save Product"}
           </button>
         </div>
       </form>
+
+      {/* SUCCESS MODAL */}
 
       {showSuccess && (
         <div className="store-success-overlay" role="presentation">
@@ -831,11 +1322,14 @@ export function ProductDetailsForm({
             </div>
 
             <span className="eyebrow">PRODUCT MANAGEMENT</span>
-            <h2 id="store-success-title">Product saved successfully!</h2>
+
+            <h2 id="store-success-title">
+              Product saved successfully!
+            </h2>
 
             <p>
-              <strong>{savedProduct?.product_name}</strong> has been saved to
-              the database as a{" "}
+              <strong>{savedProduct?.product_name}</strong> has been saved
+              to the database as a{" "}
               {savedProduct?.published ? "published product" : "draft"}.
             </p>
 
@@ -881,9 +1375,7 @@ export function AdminProductSubmissions({
       .then((data) => {
         if (active) {
           setProducts(
-            Array.isArray(data)
-              ? data.map(normalizeProduct)
-              : []
+            Array.isArray(data) ? data.map(normalizeProduct) : []
           );
         }
       })
@@ -905,6 +1397,7 @@ export function AdminProductSubmissions({
         <div>
           <span className="eyebrow">STORE ACTIVITY</span>
           <h2>{title}</h2>
+
           <p>Products currently saved in the database.</p>
         </div>
 
@@ -924,7 +1417,10 @@ export function AdminProductSubmissions({
         <div className="store-empty-state">
           <Package size={28} />
           <b>No products yet</b>
-          <span>Products added from Product Details will appear here.</span>
+
+          <span>
+            Products added from Product Details will appear here.
+          </span>
         </div>
       ) : (
         <div className="store-product-list">
@@ -949,9 +1445,11 @@ export function AdminProductSubmissions({
 
                 <div className="store-product-row-info">
                   <b>{product.product_name || "Untitled Product"}</b>
+
                   <span>
                     {product.category} · {product.subcategory}
                   </span>
+
                   <small>
                     ₹{getPrice(product).toLocaleString("en-IN")} · Stock:{" "}
                     {getStock(product)} · {images.length} image(s)
@@ -959,7 +1457,7 @@ export function AdminProductSubmissions({
                 </div>
 
                 <span className="status-pill">
-                  {product.status}
+                  {product.status_label}
                 </span>
               </article>
             );
@@ -1018,7 +1516,9 @@ function AdminProductCard({
       <div className="admin-product-card-body">
         <div className="admin-product-card-category">
           <Tag size={12} />
+
           {product.category || "Uncategorized"}
+
           {product.subcategory && ` / ${product.subcategory}`}
         </div>
 
@@ -1044,6 +1544,7 @@ function AdminProductCard({
           <span>
             Stock: <b>{getStock(product)}</b>
           </span>
+
           <span>
             {product.quality_fabric_type ||
               product.fabric_type ||
@@ -1058,7 +1559,7 @@ function AdminProductCard({
             }`}
           >
             <i />
-            {product.status ? "Published" : "Draft"}
+            {product.status_label}
           </span>
 
           <div className="admin-product-card-actions">
@@ -1088,6 +1589,7 @@ function AdminProductCard({
               ) : (
                 <Trash2 size={16} />
               )}
+
               {confirming ? "Confirm" : "Delete"}
             </button>
           </div>
@@ -1119,7 +1621,7 @@ function EditProductModal({ product, onClose, onSave }) {
         URL.revokeObjectURL(item.preview);
       });
     };
-  }, []);
+  }, [form.newImages]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -1148,7 +1650,10 @@ function EditProductModal({ product, onClose, onSave }) {
       onSave(normalizeProduct(updated));
     } catch (saveError) {
       console.error("Product update error:", saveError);
-      setError(saveError.message || "Unable to update product.");
+
+      setError(
+        saveError.message || "Unable to update product."
+      );
     } finally {
       setSaving(false);
     }
@@ -1189,6 +1694,7 @@ function EditProductModal({ product, onClose, onSave }) {
           <div className="store-edit-grid">
             <label className="store-form-field">
               <span>Product name *</span>
+
               <input
                 name="product_name"
                 value={form.product_name}
@@ -1199,21 +1705,19 @@ function EditProductModal({ product, onClose, onSave }) {
 
             <label className="store-form-field">
               <span>Product type</span>
+
               <select
                 name="type"
                 value={form.type}
                 onChange={updateField}
               >
-                <option>Regular Product</option>
-                <option>New Arrival</option>
-                <option>Trending</option>
-                <option value="TopdealsToday">Top Deals Today</option>
-                <option>Best Seller</option>
+                <ProductTypeOptions />
               </select>
             </label>
 
             <label className="store-form-field">
               <span>Category</span>
+
               <select
                 name="category"
                 value={form.category}
@@ -1227,19 +1731,23 @@ function EditProductModal({ product, onClose, onSave }) {
 
             <label className="store-form-field">
               <span>Subcategory</span>
+
               <select
                 name="subcategory"
                 value={form.subcategory}
                 onChange={updateField}
               >
-                {(subcategoryOptions[form.category] || []).map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
+                {(subcategoryOptions[form.category] || []).map(
+                  (item) => (
+                    <option key={item}>{item}</option>
+                  )
+                )}
               </select>
             </label>
 
             <label className="store-form-field">
               <span>Actual price (₹) *</span>
+
               <input
                 name="mrp"
                 type="number"
@@ -1253,6 +1761,7 @@ function EditProductModal({ product, onClose, onSave }) {
 
             <label className="store-form-field">
               <span>Present price (₹) *</span>
+
               <input
                 name="selling_price"
                 type="number"
@@ -1266,6 +1775,7 @@ function EditProductModal({ product, onClose, onSave }) {
 
             <label className="store-form-field">
               <span>Stock *</span>
+
               <input
                 name="stock"
                 type="number"
@@ -1279,6 +1789,7 @@ function EditProductModal({ product, onClose, onSave }) {
 
             <label className="store-form-field">
               <span>Fabric / quality</span>
+
               <input
                 name="fabric_type"
                 value={form.fabric_type}
@@ -1288,6 +1799,7 @@ function EditProductModal({ product, onClose, onSave }) {
 
             <label className="store-form-field store-form-span-2">
               <span>Description</span>
+
               <textarea
                 name="description"
                 rows={3}
@@ -1298,6 +1810,7 @@ function EditProductModal({ product, onClose, onSave }) {
 
             <label className="store-form-field">
               <span>Available sizes</span>
+
               <input
                 name="sizes"
                 value={form.sizes}
@@ -1306,17 +1819,9 @@ function EditProductModal({ product, onClose, onSave }) {
               />
             </label>
 
-            <label className="store-form-field">
-              <span>Affiliate marketing</span>
-              <select
-                name="affiliate_marketing"
-                value={form.affiliate_marketing}
-                onChange={updateField}
-              >
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-              </select>
-            </label>
+            <AffiliateMarketingFields form={form} setForm={setForm} />
+
+            {/* EDIT PRODUCT IMAGES */}
 
             <div className="store-form-field store-form-span-2 store-image-manager">
               <span>
@@ -1327,7 +1832,11 @@ function EditProductModal({ product, onClose, onSave }) {
               <label className="store-image-upload compact">
                 <Upload size={17} />
                 <b>Add more images</b>
-                <small>Select images from your computer</small>
+
+                <small>
+                  Select images from your computer
+                </small>
+
                 <input
                   type="file"
                   accept="image/*"
@@ -1339,6 +1848,7 @@ function EditProductModal({ product, onClose, onSave }) {
 
               <label className="store-form-field store-image-url-field">
                 <span>Image URLs</span>
+
                 <textarea
                   name="imageUrls"
                   value={form.imageUrls}
@@ -1350,14 +1860,16 @@ function EditProductModal({ product, onClose, onSave }) {
 
               <div className="store-image-count">
                 Images added: <b>{imageCount}/{MAX_PRODUCT_IMAGES}</b>
-                <small>At least {MIN_PRODUCT_IMAGES} images are required.</small>
+
+                <small>
+                  At least {MIN_PRODUCT_IMAGES} images are required.
+                </small>
               </div>
 
-              <ImagePreviewGrid
-                form={form}
-                onRemove={removeImage}
-              />
+              <ImagePreviewGrid form={form} onRemove={removeImage} />
             </div>
+
+            {/* PUBLISH STATUS */}
 
             <label className="store-publish-field store-form-span-2">
               <input
@@ -1366,8 +1878,10 @@ function EditProductModal({ product, onClose, onSave }) {
                 checked={form.published}
                 onChange={updateField}
               />
+
               <span>
                 <b>Publish to Website</b>
+
                 <small>Uncheck to save as draft.</small>
               </span>
             </label>
@@ -1411,7 +1925,6 @@ export function CustomerProductsAdmin() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-
   const [sortOrder, setSortOrder] = useState("ascending");
   const [categoryFilter, setCategoryFilter] = useState("All Categories");
   const [currentPage, setCurrentPage] = useState(1);
@@ -1422,6 +1935,8 @@ export function CustomerProductsAdmin() {
 
   const pageSize = 6;
 
+  // LOAD PRODUCTS
+
   const loadProducts = async () => {
     setLoading(true);
     setLoadError("");
@@ -1430,12 +1945,12 @@ export function CustomerProductsAdmin() {
       const data = await fetchProducts();
 
       setProducts(
-        Array.isArray(data)
-          ? data.map(normalizeProduct)
-          : []
+        Array.isArray(data) ? data.map(normalizeProduct) : []
       );
     } catch (error) {
-      setLoadError(error.message || "Unable to load products.");
+      setLoadError(
+        error.message || "Unable to load products."
+      );
     } finally {
       setLoading(false);
     }
@@ -1445,20 +1960,27 @@ export function CustomerProductsAdmin() {
     loadProducts();
   }, []);
 
+  // FILTER PRODUCTS
+
   const filteredProducts = products.filter(
     (product) =>
       categoryFilter === "All Categories" ||
       product.category === categoryFilter
   );
 
+  // SORT PRODUCTS
+
   const sortedProducts = useMemo(
     () =>
       [...filteredProducts].sort((a, b) => {
         const diff = getPrice(a) - getPrice(b);
+
         return sortOrder === "ascending" ? diff : -diff;
       }),
     [filteredProducts, sortOrder]
   );
+
+  // PAGINATION
 
   const totalPages = Math.max(
     1,
@@ -1481,8 +2003,13 @@ export function CustomerProductsAdmin() {
   const pageNumbers = Array.from(
     { length: Math.min(totalPages, 5) },
     (_, index) =>
-      Math.max(1, Math.min(currentPage - 2, totalPages - 4)) + index
+      Math.max(
+        1,
+        Math.min(currentPage - 2, totalPages - 4)
+      ) + index
   );
+
+  // DELETE PRODUCT
 
   const handleDelete = async (target) => {
     if (!target?.product_id) {
@@ -1498,18 +2025,23 @@ export function CustomerProductsAdmin() {
 
       setProducts((old) =>
         old.filter(
-          (product) => product.product_id !== target.product_id
+          (product) =>
+            product.product_id !== target.product_id
         )
       );
 
       setConfirmDelete(null);
       setNotice("Product deleted successfully.");
     } catch (error) {
-      setNotice(error.message || "Unable to delete product.");
+      setNotice(
+        error.message || "Unable to delete product."
+      );
     } finally {
       setDeleting(false);
     }
   };
+
+  // UPDATE PRODUCT
 
   const handleEditSave = (updatedProduct) => {
     setProducts((old) =>
@@ -1523,6 +2055,8 @@ export function CustomerProductsAdmin() {
     setEditingProduct(null);
     setNotice("Product updated successfully.");
   };
+
+  // FILTER HANDLERS
 
   const handleCategoryChange = (event) => {
     setCategoryFilter(event.target.value);
@@ -1541,6 +2075,7 @@ export function CustomerProductsAdmin() {
         <div>
           <span className="eyebrow">INVENTORY MANAGEMENT</span>
           <h2>All Products</h2>
+
           <p>
             Manage your products, prices, stock and publishing status.
           </p>
@@ -1551,14 +2086,18 @@ export function CustomerProductsAdmin() {
         </span>
       </div>
 
+      {/* TOOLBAR */}
+
       <div className="admin-products-toolbar">
         <label className="admin-category-filter">
           <span>Category</span>
+
           <select
             value={categoryFilter}
             onChange={handleCategoryChange}
           >
             <option>All Categories</option>
+
             {categoryOptions.map((category) => (
               <option key={category}>{category}</option>
             ))}
@@ -1569,6 +2108,7 @@ export function CustomerProductsAdmin() {
           <span>
             <ArrowUpDown size={15} /> Sort by price
           </span>
+
           <select
             value={sortOrder}
             onChange={handleSortChange}
@@ -1579,26 +2119,37 @@ export function CustomerProductsAdmin() {
         </label>
       </div>
 
+      {/* RESULT COUNT */}
+
       <div className="admin-products-result-count">
         Showing {visibleProducts.length ? startIndex + 1 : 0}–
-        {Math.min(startIndex + pageSize, sortedProducts.length)} of{" "}
-        {sortedProducts.length} products
+        {Math.min(startIndex + pageSize, sortedProducts.length)}{" "}
+        of {sortedProducts.length} products
       </div>
 
       {notice && (
-        <p className="store-form-message store-form-success" role="status">
+        <p
+          className="store-form-message store-form-success"
+          role="status"
+        >
           {notice}
         </p>
       )}
 
       {loadError && (
-        <p className="store-form-message store-form-error" role="alert">
+        <p
+          className="store-form-message store-form-error"
+          role="alert"
+        >
           {loadError}
+
           <button type="button" onClick={loadProducts}>
             Retry
           </button>
         </p>
       )}
+
+      {/* PRODUCT LIST */}
 
       {loading ? (
         <div className="store-empty-state">
@@ -1608,11 +2159,13 @@ export function CustomerProductsAdmin() {
       ) : sortedProducts.length === 0 ? (
         <div className="store-empty-state">
           <Package size={28} />
+
           <b>
             {products.length === 0
               ? "No products added yet"
               : "No products in this category"}
           </b>
+
           <span>
             {products.length === 0
               ? "Open Product Details to add your first product."
@@ -1651,6 +2204,8 @@ export function CustomerProductsAdmin() {
         </div>
       )}
 
+      {/* DELETE CONFIRMATION */}
+
       {confirmDelete && (
         <div className="admin-delete-hint">
           {deleting
@@ -1666,6 +2221,8 @@ export function CustomerProductsAdmin() {
           </button>
         </div>
       )}
+
+      {/* PAGINATION */}
 
       {sortedProducts.length > pageSize && (
         <nav
@@ -1689,7 +2246,9 @@ export function CustomerProductsAdmin() {
                 type="button"
                 key={page}
                 className={currentPage === page ? "active" : ""}
-                aria-current={currentPage === page ? "page" : undefined}
+                aria-current={
+                  currentPage === page ? "page" : undefined
+                }
                 onClick={() => setCurrentPage(page)}
               >
                 {page}
@@ -1702,13 +2261,17 @@ export function CustomerProductsAdmin() {
             className="admin-page-arrow"
             disabled={currentPage === totalPages}
             onClick={() =>
-              setCurrentPage((page) => Math.min(totalPages, page + 1))
+              setCurrentPage((page) =>
+                Math.min(totalPages, page + 1)
+              )
             }
           >
             Next <ChevronRight size={16} />
           </button>
         </nav>
       )}
+
+      {/* EDIT MODAL */}
 
       {editingProduct && (
         <EditProductModal

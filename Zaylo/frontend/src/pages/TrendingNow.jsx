@@ -1,72 +1,155 @@
 
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { fetchTrendingProducts } from "../utils/store.js";
+import {
+  ShoppingBag,
+  Star,
+  ArrowRight,
+} from "lucide-react";
 import "./TrendingNow.css";
 
-const trendingProducts = [
-  {
-    id: 1,
-    brand: "NEXA",
-    name: "Aero Noise-Cancel Headphones · 01",
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
-    price: 215,
-    oldPrice: 1099,
-    discount: "80% OFF",
-    rating: 4.1,
-    soldOut: true,
-  },
-  {
-    id: 2,
-    brand: "COMMON THREAD",
-    name: "Sable Linen Overshirt · 08",
-    image:
-      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=85",
-    price: 116,
-    oldPrice: 389,
-    discount: "70% OFF",
-    rating: 4.4,
-    soldOut: false,
-  },
-  {
-    id: 3,
-    brand: "NOMA LIVING",
-    name: "Moss Oak Serving Board · 02",
-    image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85",
-    price: 348,
-    oldPrice: 999,
-    discount: "65% OFF",
-    rating: 4.4,
-    soldOut: false,
-  },
-  {
-    id: 4,
-    brand: "CASA FORM",
-    name: "Dune Linen Table Runner · 27",
-    image:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85",
-    price: 246,
-    oldPrice: 999,
-    discount: "75% OFF",
-    rating: 4.7,
-    soldOut: false,
-  },
-];
+const API_BASE = "http://127.0.0.1:8000";
+
+const getProductName = (product) =>
+  product.product_name || product.name || "ZAYLO Product";
+
+const getProductImages = (product) => {
+  let images = [];
+
+  if (Array.isArray(product.product_images)) {
+    images = product.product_images.map((item) =>
+      typeof item === "string" ? item : item.image
+    );
+  } else if (Array.isArray(product.images)) {
+    images = product.images;
+  } else if (product.image) {
+    images = [product.image];
+  }
+
+  return images
+    .filter(Boolean)
+    .map((image) => {
+      if (typeof image !== "string") return "";
+
+      if (
+        image.startsWith("http") ||
+        image.startsWith("data:")
+      ) {
+        return image;
+      }
+
+      return `${API_BASE}${image.startsWith("/") ? "" : "/"}${image}`;
+    })
+    .filter(Boolean);
+};
+
+const isPublished = (product) => {
+  const status = product.status;
+
+  if (status === undefined || status === null) return true;
+
+  return (
+    status === true ||
+    status === 1 ||
+    status === "Published" ||
+    status === "published"
+  );
+};
 
 function TrendingNow() {
+  const navigate = useNavigate();
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // ==========================================
+  // FETCH TRENDING PRODUCTS
+  // ==========================================
+
+  useEffect(() => {
+    let active = true;
+
+    const loadTrendingProducts = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetchTrendingProducts();
+
+        const allProducts = Array.isArray(response)
+          ? response
+          : response?.results || response?.data || [];
+
+        const trendingProducts = allProducts.filter(
+          (product) => isPublished(product)
+        );
+
+        if (active) {
+          setProducts(trendingProducts);
+        }
+      } catch (err) {
+        console.error("Trending products error:", err);
+
+        if (active) {
+          setError(
+            err.message || "Unable to load trending products."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadTrendingProducts();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // ==========================================
+  // ADD TO CART
+  // ==========================================
+
   const handleAddToCart = (product) => {
-    if (product.soldOut) {
+    const stock = Number(product.stock_quantity ?? 0);
+
+    if (stock <= 0) {
       alert("Sorry! This product is currently sold out.");
       return;
     }
 
-    alert(`${product.name} added to your cart!`);
+    alert(`${getProductName(product)} selected!`);
   };
+
+  // ==========================================
+  // FORMAT PRICE
+  // ==========================================
+
+  const formatPrice = (price) =>
+    Number(price || 0).toLocaleString("en-IN");
+
+  // ==========================================
+  // VIEW ALL NAVIGATION
+  // ==========================================
+
+  const handleViewAll = () => {
+    navigate("/trending");
+  };
+
+  // ==========================================
+  // UI
+  // ==========================================
 
   return (
     <section className="trending-section">
       <div className="trending-container">
+
+        {/* HEADER */}
 
         <div className="trending-header">
           <div className="trending-heading">
@@ -74,81 +157,199 @@ function TrendingNow() {
               MOST LOVED THIS WEEK
             </span>
 
-            <h2>Trending now</h2>
+            <h2>Trending Now</h2>
           </div>
 
-          <Link to="/shop" className="trending-view-all">
-            View all <span>→</span>
-          </Link>
+          <button
+            type="button"
+            className="trending-view-all"
+            onClick={handleViewAll}
+          >
+            View All
+            <ArrowRight size={17} />
+          </button>
         </div>
 
-        <div className="trending-grid">
-          {trendingProducts.map((product) => (
-            <article className="trending-card" key={product.id}>
+        {/* LOADING */}
 
-              <div className="trending-image-wrapper">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="trending-product-image"
-                  loading="lazy"
-                />
+        {loading && (
+          <div className="trending-message">
+            Loading trending products...
+          </div>
+        )}
 
-                <span className="trending-discount">
-                  {product.discount}
-                </span>
+        {/* ERROR */}
 
-                {product.soldOut && (
-                  <span className="trending-sold-out">
-                    SOLD OUT
-                  </span>
-                )}
-              </div>
+        {!loading && error && (
+          <div className="trending-message">
+            {error}
+          </div>
+        )}
 
-              <div className="trending-product-details">
-                <div className="trending-brand-row">
-                  <span className="trending-brand">
-                    {product.brand}
-                  </span>
+        {/* EMPTY */}
 
-                  <span className="trending-rating">
-                    <span>★</span> {product.rating}
-                  </span>
-                </div>
+        {!loading && !error && products.length === 0 && (
+          <div className="trending-message">
+            <ShoppingBag size={30} />
 
-                <h3>{product.name}</h3>
+            <h3>No trending products yet</h3>
 
-                <div className="trending-price-row">
-                  <div className="trending-prices">
-                    <strong>
-                      ₹{product.price.toLocaleString("en-IN")}
-                    </strong>
+            <p>
+              Admin Dashboard lo products ni Trending ga select cheyyi.
+            </p>
+          </div>
+        )}
 
-                    <del>
-                      ₹{product.oldPrice.toLocaleString("en-IN")}
-                    </del>
+        {/* PRODUCT GRID */}
+
+        {!loading && !error && products.length > 0 && (
+          <div className="trending-grid">
+
+            {products.slice(0, 4).map((product) => {
+              const name = getProductName(product);
+              const images = getProductImages(product);
+
+              const price = Number(
+                product.selling_price || 0
+              );
+
+              const oldPrice = Number(
+                product.mrp || 0
+              );
+
+              const discount =
+                oldPrice > price && oldPrice > 0
+                  ? Math.round(
+                      ((oldPrice - price) / oldPrice) * 100
+                    )
+                  : 0;
+
+              const soldOut =
+                Number(product.stock_quantity || 0) <= 0;
+
+              const productId =
+                product.product_id || product.id;
+
+              return (
+                <article
+                  className="trending-card"
+                  key={productId}
+                >
+
+                  {/* PRODUCT IMAGE */}
+
+                  <div className="trending-image-wrapper">
+
+                    <Link
+                      to={`/shop?product=${encodeURIComponent(productId)}`}
+                      className="trending-product-image-link"
+                    >
+                      {images.length > 0 ? (
+                        <img
+                          src={images[0]}
+                          alt={name}
+                          className="trending-product-image"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="trending-no-image">
+                          <ShoppingBag size={35} />
+                          <span>No Image</span>
+                        </div>
+                      )}
+                    </Link>
+
+                    {discount > 0 && (
+                      <span className="trending-discount">
+                        {discount}% OFF
+                      </span>
+                    )}
+
+                    {soldOut && (
+                      <span className="trending-sold-out">
+                        SOLD OUT
+                      </span>
+                    )}
+
                   </div>
 
-                  <button
-                    type="button"
-                    className={`trending-add-btn ${
-                      product.soldOut ? "disabled" : ""
-                    }`}
-                    onClick={() => handleAddToCart(product)}
-                    aria-label={`Add ${product.name} to cart`}
-                    title={
-                      product.soldOut
-                        ? "Sold Out"
-                        : "Add to Cart"
-                    }
-                  >
-                    {product.soldOut ? "×" : "+"}
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+                  {/* PRODUCT DETAILS */}
+
+                  <div className="trending-product-details">
+
+                    <div className="trending-brand-row">
+                      <span className="trending-brand">
+                        {product.brand || "ZAYLO"}
+                      </span>
+
+                      {product.rating && (
+                        <span className="trending-rating">
+                          <Star
+                            size={13}
+                            fill="currentColor"
+                          />
+                          {product.rating}
+                        </span>
+                      )}
+                    </div>
+
+                    <Link
+                      to={`/shop?product=${encodeURIComponent(productId)}`}
+                      className="trending-product-link"
+                    >
+                      <h3>{name}</h3>
+                    </Link>
+
+                    <div className="trending-price-row">
+
+                      <div className="trending-prices">
+                        <strong>
+                          ₹{formatPrice(price)}
+                        </strong>
+
+                        {oldPrice > price && (
+                          <del>
+                            ₹{formatPrice(oldPrice)}
+                          </del>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        className={`trending-add-btn ${
+                          soldOut ? "disabled" : ""
+                        }`}
+                        onClick={() => handleAddToCart(product)}
+                        disabled={soldOut}
+                        aria-label={`Add ${name} to cart`}
+                      >
+                        {soldOut ? "×" : "+"}
+                      </button>
+
+                    </div>
+                  </div>
+
+                </article>
+              );
+            })}
+
+          </div>
+        )}
+
+        {/* EXPLORE ALL BUTTON */}
+
+        {!loading && !error && products.length > 4 && (
+          <div className="trending-bottom-action">
+            <button
+              type="button"
+              onClick={handleViewAll}
+              className="trending-view-all"
+            >
+              Explore All Trending Products
+              <ArrowRight size={17} />
+            </button>
+          </div>
+        )}
 
       </div>
     </section>

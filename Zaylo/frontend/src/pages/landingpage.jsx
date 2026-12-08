@@ -149,7 +149,7 @@ function LandingPage() {
               EVERYDAY, THOUGHTFULLY FOUND
             </div>
 
-            <h1>ZALYO</h1>
+            <h1>ZAYLO</h1>
 
             <h2>Good things for every day.</h2>
 
