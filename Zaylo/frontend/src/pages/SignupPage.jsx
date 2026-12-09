@@ -16,8 +16,9 @@ import {
 } from "lucide-react";
 
 import "./SignupPage.css";
+import { API_BASE_URL, getNetworkErrorMessage } from "../utils/api.js";
 
-const API_URL = "https://ecommerce-version1-8.onrender.com/api/users/register/";
+const API_URL = `${API_BASE_URL}/users/register/`;
 
 export default function SignupPage({ onSignup, onBack, notice }) {
   const navigate = useNavigate();
@@ -133,15 +134,9 @@ export default function SignupPage({ onSignup, onBack, notice }) {
       });
 
     } catch (err) {
-      if (err instanceof TypeError) {
-        setError(
-          "Cannot connect to server. Please make sure Django backend is running."
-        );
-      } else {
-        setError(
-          err.message || "Registration failed. Please try again."
-        );
-      }
+      setError(
+        getNetworkErrorMessage(err, "Registration failed. Please try again.")
+      );
     } finally {
       setLoading(false);
     }

@@ -2,9 +2,9 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./SellerAuth.css";
+import { API_BASE_URL, getNetworkErrorMessage } from "../utils/api.js";
 
-const AFFILIATE_API =
-  "http://127.0.0.1:8000/api/users/affiliate-register/";
+const AFFILIATE_API = `${API_BASE_URL}/users/affiliate-register/`;
 
 function AffiliateSignup() {
   const navigate = useNavigate();
@@ -183,9 +183,8 @@ function AffiliateSignup() {
 
     } catch (error) {
       console.error("Affiliate registration error:", error);
-
       setMessage(
-        "Unable to connect to the server. Please check whether Django backend is running."
+        getNetworkErrorMessage(error, "Unable to register. Please try again.")
       );
     } finally {
       setIsSubmitting(false);

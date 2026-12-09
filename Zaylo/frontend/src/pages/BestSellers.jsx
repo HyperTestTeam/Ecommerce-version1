@@ -10,9 +10,8 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { fetchProducts } from "../utils/store.js";
+import { API_ORIGIN as API_BASE } from "../utils/api.js";
 import "./BestSellers.css";
-
-const API_BASE = "https://ecommerce-version1-8.onrender.com";
 
 const getImage = (product) => {
   const image =

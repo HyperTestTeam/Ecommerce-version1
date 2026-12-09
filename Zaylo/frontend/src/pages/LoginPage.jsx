@@ -15,8 +15,9 @@ import {
 } from "lucide-react";
 
 import "./LoginPage.css";
+import { API_BASE_URL, getNetworkErrorMessage } from "../utils/api.js";
 
-const API_URL = "https://ecommerce-version1-8.onrender.com/api/users/login/";
+const API_URL = `${API_BASE_URL}/users/login/`;
 
 export default function LoginPage({ onSignin, onBack, notice }) {
   const navigate = useNavigate();
@@ -184,20 +185,7 @@ export default function LoginPage({ onSignin, onBack, notice }) {
 
     } catch (err) {
       console.error("Login error:", err);
-
-      if (
-        err instanceof TypeError &&
-        err.message.toLowerCase().includes("fetch")
-      ) {
-        setError(
-          "Cannot connect to server. Please make sure Django backend is running."
-        );
-      } else {
-        setError(
-          err.message || "Login failed. Please try again."
-        );
-      }
-
+      setError(getNetworkErrorMessage(err, "Login failed. Please try again."));
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "https://ecommerce-version1-8.onrender.com/api";
+import { API_BASE_URL, getNetworkErrorMessage } from "./api.js";
 
 const PRODUCT_STORAGE_KEY = "zaylo_products";
 const USER_STORAGE_KEY = "zaylo_users";
@@ -76,9 +76,7 @@ async function apiRequest(endpoint, options = {}) {
   } catch (error) {
     console.error("Backend connection error:", error);
 
-    throw new Error(
-      "Django backend connect avvaledhu. Backend server running lo undho check cheyyi."
-    );
+    throw new Error(getNetworkErrorMessage(error));
   }
 
   if (response.status === 204) {

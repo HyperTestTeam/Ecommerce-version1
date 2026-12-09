@@ -7,8 +7,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import "./TrendingNow.css";
-
-const API_BASE = "https://ecommerce-version1-8.onrender.com";
+import { API_ORIGIN as API_BASE } from "../utils/api.js";
 
 const getImage = (product) => {
   let image =

@@ -115,9 +115,17 @@ CORS_ALLOWED_ORIGINS = [
         "CORS_ALLOWED_ORIGINS",
         "http://localhost:5173,"
         "http://127.0.0.1:5173,"
+        "https://ecommerce-version1-git-main-hypertest.vercel.app,"
+        "https://ecommerce-version1-nqz2gbb0s-hypertest.vercel.app,"
+        "https://ecommerce-version1.vercel.app,"
         "https://hyper-test-venu.vercel.app",
     ).split(",")
     if origin.strip()
+]
+
+# Allow Vercel preview and branch deployment URLs even when env var overrides CORS_ALLOWED_ORIGINS
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.vercel\.app$",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -135,7 +143,11 @@ CSRF_TRUSTED_ORIGINS = [
         "CSRF_TRUSTED_ORIGINS",
         "http://localhost:5173,"
         "http://127.0.0.1:5173,"
-        "https://hyper-test-venu.vercel.app",
+        "https://ecommerce-version1-git-main-hypertest.vercel.app,"
+        "https://ecommerce-version1-nqz2gbb0s-hypertest.vercel.app,"
+        "https://ecommerce-version1.vercel.app,"
+        "https://hyper-test-venu.vercel.app,"
+        "https://*.vercel.app",
     ).split(",")
     if origin.strip()
 ]

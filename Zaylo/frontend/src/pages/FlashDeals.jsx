@@ -9,9 +9,8 @@ import {
   Tag,
 } from "lucide-react";
 import { fetchFlashDeals } from "../utils/store.js";
+import { API_ORIGIN as API_BASE } from "../utils/api.js";
 import "./FlashDeals.css";
-
-const API_BASE = "https://ecommerce-version1-8.onrender.com";
 
 // ==========================================
 // IMAGE HANDLER

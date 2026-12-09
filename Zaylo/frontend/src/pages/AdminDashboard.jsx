@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 
 import { fetchProducts } from "../utils/store.js";
+import { API_BASE_URL } from "../utils/api.js";
 
 import {
   Brand,
@@ -35,12 +36,6 @@ import {
   CustomerProductsAdmin,
   Stat,
 } from "./StoreComponents.jsx";
-
-// ==========================================
-// API CONFIGURATION
-// ==========================================
-
-const API_BASE_URL = "https://ecommerce-version1-8.onrender.com/api";
 
 // ==========================================
 // SAFE ARRAY HELPER

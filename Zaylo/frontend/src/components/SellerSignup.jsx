@@ -2,9 +2,9 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./SellerAuth.css";
+import { API_BASE_URL, getNetworkErrorMessage } from "../utils/api.js";
 
-const SELLER_API =
-  "http://127.0.0.1:8000/api/users/seller-register/";
+const SELLER_API = `${API_BASE_URL}/users/seller-register/`;
 
 function SellerSignup() {
   const navigate = useNavigate();
@@ -295,9 +295,11 @@ function SellerSignup() {
 
     } catch (error) {
       console.error("Seller registration error:", error);
-
       setMessage(
-        "Unable to connect to the server. Please check whether Django backend is running."
+        getNetworkErrorMessage(
+          error,
+          "Unable to submit registration. Please try again."
+        )
       );
     } finally {
       setIsSubmitting(false);

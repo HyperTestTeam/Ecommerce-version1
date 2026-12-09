@@ -11,9 +11,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { fetchTodayTopDeals } from "../utils/store.js";
+import { API_ORIGIN as API_BASE } from "../utils/api.js";
 import "./TodayTopDeals.css";
-
-const API_BASE = "https://ecommerce-version1-8.onrender.com";
 
 const getProductImage = (product) => {
   const image =
