@@ -1344,3 +1344,81 @@
   outline: 2px solid rgba(139,92,246,0.45);
   outline-offset: 2px;
 }
+/* ==========================================
+   OFFER END DATE & TIME
+========================================== */
+
+.store-form-field input[type="datetime-local"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid #dce5e0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #263b32;
+  font: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.store-form-field input[type="datetime-local"]:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+/* ==========================================
+   FLASH DEAL FORM
+========================================== */
+
+.store-flash-deal-fields {
+  padding: 20px;
+  border: 1px solid #f4c66a;
+  border-radius: 14px;
+  background: #fffaf0;
+  margin-top: 8px;
+}
+
+.store-flash-deal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+  color: #92400e;
+}
+
+.store-flash-deal-heading div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.store-flash-deal-heading b {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.store-flash-deal-heading small {
+  color: #92400e;
+  font-size: 12px;
+}
+
+.admin-product-flash-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  margin: 12px 0;
+  border-radius: 9px;
+  background: #fff7e6;
+  color: #92400e;
+}
+
+.admin-product-flash-info b {
+  font-size: 13px;
+}
+
+.admin-product-flash-info small {
+  font-size: 11px;
+  color: #a16207;
+}

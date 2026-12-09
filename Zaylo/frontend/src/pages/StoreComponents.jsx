@@ -110,11 +110,38 @@ const getImages = (product) => {
 };
 
 // ==========================================
+// DATE & TIME HELPER
+// ==========================================
+
+const toDateTimeLocalValue = (value) => {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  const timezoneOffset = date.getTimezoneOffset() * 60000;
+
+  return new Date(date.getTime() - timezoneOffset)
+    .toISOString()
+    .slice(0, 16);
+};
+
+const toISODateTime = (value) => {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toISOString();
+};
+
+// ==========================================
 // PRODUCT TYPE MAPPING
 // ==========================================
 
 const getProductType = (product) => {
-  // Prefer backend product_type when available.
   if (product?.product_type) {
     return product.product_type;
   }
@@ -162,15 +189,18 @@ const emptyProductForm = () => ({
   affiliate_marketing: "No",
   product_url: "",
 
-  // Platform and commission type are separate fields.
   affiliate_platform: "ZayloPe",
   commission_type: "Percentage",
   commission_value: "",
 
-  // Used only for the platform selector UI.
   custom_platforms: [],
 
   published: true,
+
+  // Flash Deal fields
+  flash_deal_price: "",
+  flash_deal_start: "",
+  flash_deal_end: "",
 });
 
 // ==========================================
@@ -260,6 +290,11 @@ const normalizeProduct = (product) => ({
     : "Draft",
 
   type: getProductType(product),
+
+  // Flash Deal fields
+  flash_deal_price: product.flash_deal_price ?? "",
+  flash_deal_start: product.flash_deal_start || "",
+  flash_deal_end: product.flash_deal_end || "",
 });
 
 // ==========================================
@@ -282,10 +317,8 @@ function buildProductFormData(form, productId) {
   data.append("quality_fabric_type", form.fabric_type.trim());
   data.append("sizes", form.sizes.trim());
 
-  // Product type: send the backend choice value.
   data.append("product_type", form.type);
 
-  // Affiliate fields.
   const affiliateEnabled = form.affiliate_marketing === "Yes";
 
   data.append("affiliate_enabled", String(affiliateEnabled));
@@ -300,7 +333,6 @@ function buildProductFormData(form, productId) {
     affiliateEnabled ? (form.affiliate_platform || "").trim() : ""
   );
 
-  // commission_type must be Percentage or Fixed.
   data.append(
     "commission_type",
     form.commission_type || "Percentage"
@@ -315,12 +347,8 @@ function buildProductFormData(form, productId) {
     )
   );
 
-  // Do not send custom_platforms.
-  // Product model stores the selected platform in affiliate_platform.
-
   data.append("status", String(Boolean(form.published)));
 
-  // Product type flags.
   const typeFlags = getProductTypeFlags(form.type);
 
   data.append("is_trending", String(typeFlags.is_trending));
@@ -328,7 +356,7 @@ function buildProductFormData(form, productId) {
   data.append("is_today_top_deal", String(typeFlags.is_today_top_deal));
   data.append("is_best_seller", String(typeFlags.is_best_seller));
 
-  // Image URLs.
+  // Image URLs
   const imageUrls = (form.imageUrls || "")
     .split(/\r?\n|,/)
     .map((url) => url.trim())
@@ -336,18 +364,41 @@ function buildProductFormData(form, productId) {
 
   data.append("images", imageUrls.join(","));
 
-  // Uploaded images.
+  // Uploaded images
   form.newImages.forEach((item) => {
     data.append("uploaded_images", item.file);
   });
 
-  // Deleted image IDs.
+  // Deleted image IDs
   if (form.deletedImageIds.length) {
     data.append(
       "delete_image_ids",
       form.deletedImageIds.join(",")
     );
   }
+
+  // Flash Deal settings
+  // These fields are sent only for Flash Deal products.
+  data.append(
+    "flash_deal_price",
+    form.type === "Flash Deal"
+      ? String(Number(form.flash_deal_price))
+      : ""
+  );
+
+  data.append(
+    "flash_deal_start",
+    form.type === "Flash Deal"
+      ? toISODateTime(form.flash_deal_start)
+      : ""
+  );
+
+  data.append(
+    "flash_deal_end",
+    form.type === "Flash Deal"
+      ? toISODateTime(form.flash_deal_end)
+      : ""
+  );
 
   return data;
 }
@@ -389,6 +440,45 @@ function validateProductForm(form) {
 
   if (!Number.isInteger(stock) || stock < 0) {
     return "Enter a valid stock quantity.";
+  }
+
+  // Flash Deal validation
+  if (form.type === "Flash Deal") {
+    const flashPrice = Number(form.flash_deal_price);
+
+    if (
+      !form.flash_deal_price ||
+      !Number.isFinite(flashPrice) ||
+      flashPrice <= 0
+    ) {
+      return "Please enter a valid Flash Deal price.";
+    }
+
+    if (flashPrice > actualPrice) {
+      return "Flash Deal price cannot be greater than actual price.";
+    }
+
+    if (!form.flash_deal_start) {
+      return "Please select Flash Deal start date and time.";
+    }
+
+    if (!form.flash_deal_end) {
+      return "Please select Flash Deal end date and time.";
+    }
+
+    const startDate = new Date(form.flash_deal_start);
+    const endDate = new Date(form.flash_deal_end);
+
+    if (
+      Number.isNaN(startDate.getTime()) ||
+      Number.isNaN(endDate.getTime())
+    ) {
+      return "Please select valid Flash Deal dates.";
+    }
+
+    if (endDate <= startDate) {
+      return "Flash Deal end date must be later than start date.";
+    }
   }
 
   if (form.affiliate_marketing === "Yes") {
@@ -615,6 +705,11 @@ function productToForm(product) {
     custom_platforms: [],
 
     published: Boolean(product.status),
+
+    // Load Flash Deal settings from backend
+    flash_deal_price: product.flash_deal_price ?? "",
+    flash_deal_start: toDateTimeLocalValue(product.flash_deal_start),
+    flash_deal_end: toDateTimeLocalValue(product.flash_deal_end),
   };
 }
 
@@ -729,6 +824,79 @@ function ProductTypeOptions() {
 }
 
 // ==========================================
+// FLASH DEAL FORM FIELDS
+// ==========================================
+
+function FlashDealFields({ form, updateField }) {
+  if (form.type !== "Flash Deal") return null;
+
+  return (
+    <div className="store-form-field store-form-span-2 store-flash-deal-fields">
+      <div className="store-flash-deal-heading">
+        <div>
+          <b>Flash Deal Settings</b>
+          <small>
+            Set a special price and schedule for this limited-time deal.
+          </small>
+        </div>
+
+        <Tag size={20} />
+      </div>
+
+      <div className="store-form-grid">
+        <label className="store-form-field">
+          <span>Flash Deal Price (₹) *</span>
+
+          <input
+            type="number"
+            name="flash_deal_price"
+            min="0.01"
+            step="0.01"
+            value={form.flash_deal_price}
+            onChange={updateField}
+            placeholder="Example: 999"
+            required
+          />
+
+          <small>
+            Special price customers pay during the Flash Deal.
+          </small>
+        </label>
+
+        <label className="store-form-field">
+          <span>Flash Deal Start Date & Time *</span>
+
+          <input
+            type="datetime-local"
+            name="flash_deal_start"
+            value={form.flash_deal_start}
+            onChange={updateField}
+            required
+          />
+
+          <small>When should this deal become active?</small>
+        </label>
+
+        <label className="store-form-field">
+          <span>Flash Deal End Date & Time *</span>
+
+          <input
+            type="datetime-local"
+            name="flash_deal_end"
+            value={form.flash_deal_end}
+            onChange={updateField}
+            min={form.flash_deal_start || undefined}
+            required
+          />
+
+          <small>When should this deal expire?</small>
+        </label>
+      </div>
+    </div>
+  );
+}
+
+// ==========================================
 // AFFILIATE MARKETING
 // ==========================================
 
@@ -835,14 +1003,10 @@ function AffiliateMarketingFields({ form, setForm }) {
               required
             />
 
-            <small>
-              Enter the product or affiliate link.
-            </small>
+            <small>Enter the product or affiliate link.</small>
           </label>
 
           <div className="store-form-grid store-affiliate-commission-grid">
-            {/* AFFILIATE PLATFORM */}
-
             <div className="store-form-field">
               <label htmlFor="affiliate-platform">
                 Affiliate Platform *
@@ -866,9 +1030,7 @@ function AffiliateMarketingFields({ form, setForm }) {
                 </option>
               </select>
 
-              <small>
-                Select the affiliate platform.
-              </small>
+              <small>Select the affiliate platform.</small>
 
               {showAddPlatform && (
                 <div className="store-add-platform-box">
@@ -914,8 +1076,6 @@ function AffiliateMarketingFields({ form, setForm }) {
               )}
             </div>
 
-            {/* COMMISSION TYPE */}
-
             <label className="store-form-field">
               <span>Commission Type *</span>
 
@@ -934,8 +1094,6 @@ function AffiliateMarketingFields({ form, setForm }) {
                 Choose percentage-based or fixed commission.
               </small>
             </label>
-
-            {/* COMMISSION VALUE */}
 
             <label className="store-form-field">
               <span>
@@ -1141,7 +1299,7 @@ export function ProductDetailsForm({
 
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 multiple
                 onChange={addImages}
                 disabled={imageCount >= MAX_PRODUCT_IMAGES}
@@ -1220,6 +1378,13 @@ export function ProductDetailsForm({
               required
             />
           </label>
+
+          {/* FLASH DEAL FIELDS */}
+
+          <FlashDealFields
+            form={form}
+            updateField={updateField}
+          />
 
           {/* STOCK */}
 
@@ -1540,6 +1705,17 @@ function AdminProductCard({
           )}
         </div>
 
+        {product.type === "Flash Deal" && (
+          <div className="admin-product-flash-info">
+            <b>Flash Deal Price: ₹{Number(product.flash_deal_price || 0).toLocaleString("en-IN")}</b>
+            <small>
+              Ends: {product.flash_deal_end
+                ? new Date(product.flash_deal_end).toLocaleString("en-IN")
+                : "Not scheduled"}
+            </small>
+          </div>
+        )}
+
         <div className="admin-product-meta">
           <span>
             Stock: <b>{getStock(product)}</b>
@@ -1773,6 +1949,13 @@ function EditProductModal({ product, onClose, onSave }) {
               />
             </label>
 
+            {/* FLASH DEAL FIELDS */}
+
+            <FlashDealFields
+              form={form}
+              updateField={updateField}
+            />
+
             <label className="store-form-field">
               <span>Stock *</span>
 
@@ -1833,13 +2016,11 @@ function EditProductModal({ product, onClose, onSave }) {
                 <Upload size={17} />
                 <b>Add more images</b>
 
-                <small>
-                  Select images from your computer
-                </small>
+                <small>Select images from your computer</small>
 
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   multiple
                   onChange={addImages}
                   disabled={imageCount >= MAX_PRODUCT_IMAGES}
@@ -1935,8 +2116,6 @@ export function CustomerProductsAdmin() {
 
   const pageSize = 6;
 
-  // LOAD PRODUCTS
-
   const loadProducts = async () => {
     setLoading(true);
     setLoadError("");
@@ -1960,15 +2139,11 @@ export function CustomerProductsAdmin() {
     loadProducts();
   }, []);
 
-  // FILTER PRODUCTS
-
   const filteredProducts = products.filter(
     (product) =>
       categoryFilter === "All Categories" ||
       product.category === categoryFilter
   );
-
-  // SORT PRODUCTS
 
   const sortedProducts = useMemo(
     () =>
@@ -1979,8 +2154,6 @@ export function CustomerProductsAdmin() {
       }),
     [filteredProducts, sortOrder]
   );
-
-  // PAGINATION
 
   const totalPages = Math.max(
     1,
@@ -2008,8 +2181,6 @@ export function CustomerProductsAdmin() {
         Math.min(currentPage - 2, totalPages - 4)
       ) + index
   );
-
-  // DELETE PRODUCT
 
   const handleDelete = async (target) => {
     if (!target?.product_id) {
@@ -2041,8 +2212,6 @@ export function CustomerProductsAdmin() {
     }
   };
 
-  // UPDATE PRODUCT
-
   const handleEditSave = (updatedProduct) => {
     setProducts((old) =>
       old.map((product) =>
@@ -2055,8 +2224,6 @@ export function CustomerProductsAdmin() {
     setEditingProduct(null);
     setNotice("Product updated successfully.");
   };
-
-  // FILTER HANDLERS
 
   const handleCategoryChange = (event) => {
     setCategoryFilter(event.target.value);

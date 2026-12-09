@@ -1,615 +1,458 @@
 
-/* =========================================
-   ZAYLO - TRENDING NOW
-   NAVY + NEON MINT + VIOLET THEME
-========================================= */
-
-:root {
-  --navy: #06111F;
-  --blue: #0B1D2B;
-  --mint: #35F0B0;
-  --mint-dark: #12C98B;
-  --violet: #914BEE;
-  --violet-dark: #7134C5;
-  --white: #F5F7FC;
-  --text: #C1CBD6;
-  --muted: #8998A9;
-  --border: rgba(53, 240, 176, 0.18);
-}
-
-/* =========================================
-   TRENDING SECTION
-========================================= */
+/* ==========================================
+   TRENDING NOW - ZAYLO
+   Large Premium Flash Deals Card Design
+========================================== */
 
 .trending-section {
   width: 100%;
   padding: 80px 0;
-
-  background: linear-gradient(
-    135deg,
-    var(--navy) 0%,
-    var(--blue) 55%,
-    #17152E 100%
-  );
-
-  overflow: hidden;
+  background: #06111F;
+  color: #F5F7FC;
+  font-family: "DM Sans", sans-serif;
 }
 
 .trending-container {
-  width: 90%;
-  max-width: 1600px;
-  margin: 0 auto;
+  width: 94%;
+  max-width: 1750px;
+  margin: auto;
 }
 
-/* =========================================
-   SECTION HEADER
-========================================= */
+/* SECTION HEADER */
 
 .trending-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-
-  gap: 20px;
-  margin-bottom: 38px;
+  gap: 25px;
+  margin-bottom: 42px;
 }
 
-.trending-label {
-  display: block;
-
-  color: var(--mint);
-
-  font-size: 12px;
-  font-weight: 800;
+.trending-section-label {
+  color: #35F0B0;
+  font-size: 13px;
+  font-weight: 850;
   letter-spacing: 3px;
-
-  margin-bottom: 12px;
 }
 
-.trending-heading h2 {
-  color: var(--white);
-
-  font-family: Georgia, "Times New Roman", serif;
-
-  font-size: clamp(32px, 3.5vw, 48px);
+.trending-header h2 {
+  margin: 14px 0;
+  font-family: Georgia, serif;
+  font-size: clamp(36px, 4vw, 48px);
   font-weight: 400;
   line-height: 1.2;
+  color: #F5F7FC;
 }
 
-/* =========================================
-   VIEW ALL
-========================================= */
+.trending-header p {
+  margin: 0;
+  color: #AAB8C8;
+  font-size: 16px;
+  line-height: 1.6;
+}
 
 .trending-view-all {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 9px;
-
-  color: var(--mint);
-
-  font-size: 15px;
-  font-weight: 750;
-
+  gap: 10px;
+  padding: 10px 0;
+  border: none;
+  background: transparent;
+  color: #35F0B0;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .3s;
   white-space: nowrap;
-  margin-bottom: 7px;
-
-  transition: color 0.3s ease;
-}
-
-.trending-view-all span {
-  font-size: 22px;
-  transition: transform 0.3s ease;
 }
 
 .trending-view-all:hover {
-  color: var(--violet);
+  color: #914BEE;
+  transform: translateX(4px);
 }
 
-.trending-view-all:hover span {
-  transform: translateX(5px);
-}
-
-/* =========================================
-   PRODUCT GRID
-========================================= */
+/* PRODUCT GRID */
 
 .trending-grid {
   display: grid;
-
   grid-template-columns: repeat(4, minmax(0, 1fr));
-
-  gap: 24px;
+  gap: 30px;
 }
 
-/* =========================================
-   PRODUCT CARD
-========================================= */
+/* PRODUCT CARD */
 
 .trending-card {
-  min-width: 0;
-
   overflow: hidden;
-
-  background: var(--blue);
-
-  border: 1px solid var(--border);
+  min-width: 0;
+  background: #0B1D2B;
+  border: 1px solid rgba(53, 240, 176, .22);
   border-radius: 18px;
-
-  transition:
-    transform 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
+  transition: .3s ease;
 }
 
 .trending-card:hover {
-  transform: translateY(-6px);
-
-  border-color: var(--mint);
-
-  box-shadow: 0 12px 30px rgba(53, 240, 176, 0.12);
+  transform: translateY(-8px);
+  border-color: #35F0B0;
+  box-shadow: 0 15px 35px rgba(53, 240, 176, .13);
 }
 
-/* =========================================
-   PRODUCT IMAGE
-========================================= */
+/* PRODUCT IMAGE */
 
-.trending-image-wrapper {
+.trending-image-wrap {
   position: relative;
-
-  width: 100%;
-  height: 280px;
-
+  display: block;
+  height: 340px;
   overflow: hidden;
-
-  background: var(--navy);
-
-  cursor: pointer;
+  background: #071522;
 }
 
-.trending-product-image {
-  display: block;
-
+.trending-image-wrap img {
   width: 100%;
   height: 100%;
-
   object-fit: cover;
-  object-position: center;
-
-  transition: transform 0.6s ease-in-out;
+  transition: transform .5s;
 }
 
-/* IMAGE ZOOM ON HOVER */
-
-.trending-card:hover .trending-product-image {
-  transform: scale(1.12);
+.trending-card:hover .trending-image-wrap img {
+  transform: scale(1.08);
 }
 
-/* =========================================
-   DISCOUNT BADGE
-   ONLY COLOUR UPDATED
-========================================= */
+/* DISCOUNT AND SOLD OUT */
 
-.trending-discount {
+.trending-discount,
+.trending-sold {
   position: absolute;
-
-  top: 14px;
-  left: 14px;
-
-  z-index: 2;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 8px 13px;
-
-  background: linear-gradient(
-    135deg,
-    #10B981,
-    #8B5CF6
-  );
-
-  color: white;
-
-  border-radius: 5px;
-
+  top: 15px;
+  padding: 10px 13px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.5px;
-
-  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.22);
+  letter-spacing: .5px;
 }
 
-/* =========================================
-   SOLD OUT BADGE
-========================================= */
+.trending-discount {
+  left: 14px;
+  color: white;
+  background: linear-gradient(135deg, #10B981, #914BEE);
+}
 
-.trending-sold-out {
-  position: absolute;
-
-  top: 14px;
+.trending-sold {
   right: 14px;
-
-  z-index: 2;
-
-  padding: 8px 12px;
-
-  background: rgba(6, 17, 31, 0.9);
-
-  color: var(--white);
-
-  border: 1px solid var(--mint);
-
-  border-radius: 5px;
-
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
+  color: white;
+  background: #06111F;
+  border: 1px solid #35F0B0;
 }
 
-/* =========================================
-   PRODUCT DETAILS
-========================================= */
-
-.trending-product-details {
-  padding: 18px 16px 20px;
-}
-
-/* BRAND AND RATING */
-
-.trending-brand-row {
+.trending-no-image {
+  width: 100%;
+  height: 100%;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  color: #35F0B0;
+}
 
-  gap: 8px;
-  margin-bottom: 11px;
+.trending-no-image svg {
+  width: 48px;
+  height: 48px;
+}
+
+/* PRODUCT DETAILS */
+
+.trending-card-details {
+  padding: 23px;
 }
 
 .trending-brand {
-  color: var(--mint);
-
-  font-size: 10px;
+  display: block;
+  margin-bottom: 13px;
+  color: #35F0B0;
+  font-size: 13px;
   font-weight: 850;
-  letter-spacing: 1.5px;
+  letter-spacing: 2px;
 }
 
-.trending-rating {
-  color: var(--white);
-
-  font-size: 12px;
-  font-weight: 700;
-
-  white-space: nowrap;
+.trending-product-name {
+  display: block;
+  min-height: 55px;
+  margin-bottom: 20px;
+  color: #F5F7FC;
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 650;
+  text-decoration: none;
+  transition: .3s;
 }
 
-.trending-rating span {
-  color: #FFD166;
-  font-size: 15px;
+.trending-product-name:hover {
+  color: #35F0B0;
 }
 
-/* PRODUCT NAME */
-
-.trending-product-details h3 {
-  color: var(--white);
-
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.5;
-
-  min-height: 45px;
-
-  margin-bottom: 17px;
-}
-
-/* =========================================
-   PRICE ROW
-========================================= */
+/* PRICE ROW */
 
 .trending-price-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-
-  gap: 10px;
-
-  padding-top: 14px;
-
-  border-top: 1px solid var(--border);
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(53, 240, 176, .2);
 }
 
-.trending-prices {
+.trending-price-row > div {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-
-  gap: 9px;
+  gap: 10px;
 }
 
-.trending-prices strong {
-  color: var(--mint);
-
-  font-size: 19px;
-  font-weight: 850;
+.trending-price-row strong {
+  color: #35F0B0;
+  font-size: 23px;
+  font-weight: 800;
 }
 
-.trending-prices del {
-  color: var(--muted);
-
-  font-size: 12px;
+.trending-price-row del {
+  color: #A0ADBC;
+  font-size: 15px;
 }
 
-/* =========================================
-   ADD BUTTON
-========================================= */
-
-.trending-add-btn {
+.trending-price-row button {
   flex-shrink: 0;
-
-  width: 38px;
-  height: 38px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid var(--mint);
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-
-  background: var(--mint);
-  color: var(--navy);
-
-  font-size: 25px;
-  font-weight: 600;
-
+  border: 1px solid #35F0B0;
+  background: #35F0B0;
+  color: #06111F;
+  font-size: 28px;
+  font-weight: 500;
   cursor: pointer;
-
-  transition: 0.3s ease;
+  transition: .3s;
 }
 
-.trending-add-btn:hover {
-  background: var(--violet);
-  border-color: var(--violet);
+.trending-price-row button:hover:not(:disabled) {
+  background: #914BEE;
   color: white;
-
+  border-color: #914BEE;
   transform: rotate(90deg);
 }
 
-.trending-add-btn.disabled {
-  background: #283747;
-  border-color: #526273;
-
-  color: var(--muted);
-
+.trending-price-row button:disabled {
+  opacity: .4;
   cursor: not-allowed;
-  transform: none;
 }
 
-/* =========================================
-   TABLET RESPONSIVE
-========================================= */
+/* LOADING / ERROR / EMPTY */
+
+.trending-message,
+.trending-empty {
+  padding: 65px 25px;
+  text-align: center;
+  color: #AAB8C8;
+  border: 1px solid rgba(53, 240, 176, .2);
+  border-radius: 18px;
+  background: #0B1D2B;
+  font-size: 16px;
+}
+
+.trending-empty svg {
+  width: 50px;
+  height: 50px;
+  color: #35F0B0;
+}
+
+.trending-empty h3 {
+  margin: 18px 0 10px;
+  color: white;
+  font-size: 23px;
+}
+
+.trending-empty p {
+  color: #AAB8C8;
+  font-size: 15px;
+}
+
+.trending-empty a {
+  display: inline-block;
+  margin-top: 22px;
+  color: #35F0B0;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* BOTTOM ACTION */
+
+.trending-bottom-action {
+  display: flex;
+  justify-content: center;
+  margin-top: 42px;
+}
+
+.trending-bottom-action button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 27px;
+  border: 1px solid #35F0B0;
+  border-radius: 8px;
+  background: transparent;
+  color: #35F0B0;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.trending-bottom-action button:hover {
+  background: #35F0B0;
+  color: #06111F;
+  transform: translateY(-3px);
+}
+
+/* TABLET */
 
 @media (max-width: 1050px) {
-  .trending-section {
-    padding: 65px 0;
-  }
-
   .trending-container {
     width: 92%;
   }
 
   .trending-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 25px;
   }
 
-  .trending-image-wrapper {
-    height: 300px;
+  .trending-image-wrap {
+    height: 330px;
+  }
+
+  .trending-product-name {
+    font-size: 17px;
   }
 }
 
-/* =========================================
-   MOBILE RESPONSIVE
-========================================= */
+/* MOBILE */
 
-@media (max-width: 600px) {
+@media (max-width: 650px) {
   .trending-section {
-    padding: 48px 0 55px;
+    padding: 55px 0;
   }
 
   .trending-container {
-    width: 92%;
+    width: 94%;
   }
 
   .trending-header {
     align-items: flex-start;
     flex-direction: column;
-
-    gap: 14px;
-    margin-bottom: 25px;
+    gap: 12px;
+    margin-bottom: 28px;
   }
 
-  .trending-label {
-    font-size: 10px;
-    letter-spacing: 2px;
+  .trending-section-label {
+    font-size: 11px;
   }
 
-  .trending-heading h2 {
-    font-size: 31px;
+  .trending-header h2 {
+    font-size: 34px;
+  }
+
+  .trending-header p {
+    font-size: 14px;
   }
 
   .trending-view-all {
-    font-size: 13px;
-    margin-bottom: 0;
+    font-size: 14px;
   }
 
   .trending-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 13px;
+    gap: 14px;
   }
 
   .trending-card {
     border-radius: 13px;
   }
 
-  .trending-image-wrapper {
-    height: 190px;
+  .trending-image-wrap {
+    height: 230px;
   }
 
-  .trending-discount {
+  .trending-discount,
+  .trending-sold {
     top: 9px;
-    left: 9px;
-
-    padding: 6px 8px;
+    padding: 7px 8px;
     font-size: 9px;
   }
 
-  .trending-sold-out {
-    top: 9px;
-    right: 8px;
-
-    padding: 6px 7px;
-    font-size: 8px;
-  }
-
-  .trending-product-details {
-    padding: 12px 10px 13px;
+  .trending-card-details {
+    padding: 14px 11px;
   }
 
   .trending-brand {
-    font-size: 8px;
-    letter-spacing: 0.8px;
-  }
-
-  .trending-rating {
     font-size: 10px;
+    margin-bottom: 9px;
   }
 
-  .trending-rating span {
-    font-size: 12px;
-  }
-
-  .trending-product-details h3 {
-    font-size: 12px;
-    min-height: 38px;
-    margin-bottom: 12px;
+  .trending-product-name {
+    min-height: 45px;
+    margin-bottom: 13px;
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   .trending-price-row {
-    padding-top: 10px;
+    gap: 6px;
+    padding-top: 12px;
+  }
+
+  .trending-price-row > div {
     gap: 5px;
   }
 
-  .trending-prices {
-    gap: 5px;
+  .trending-price-row strong {
+    font-size: 15px;
   }
 
-  .trending-prices strong {
-    font-size: 14px;
-  }
-
-  .trending-prices del {
+  .trending-price-row del {
     font-size: 10px;
   }
 
-  .trending-add-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 20px;
+  .trending-price-row button {
+    width: 33px;
+    height: 33px;
+    font-size: 21px;
+  }
+
+  .trending-bottom-action button {
+    padding: 12px 16px;
+    font-size: 12px;
   }
 }
 
-/* =========================================
-   SMALL MOBILE
-========================================= */
+/* SMALL MOBILE */
 
 @media (max-width: 390px) {
-  .trending-container {
-    width: 94%;
+  .trending-image-wrap {
+    height: 190px;
   }
 
-  .trending-grid {
-    gap: 10px;
+  .trending-card-details {
+    padding: 11px 8px;
   }
 
-  .trending-image-wrapper {
-    height: 155px;
-  }
-
-  .trending-product-details {
-    padding: 10px 8px;
-  }
-
-  .trending-product-details h3 {
-    font-size: 11px;
-  }
-
-  .trending-prices strong {
+  .trending-product-name {
     font-size: 12px;
   }
 
-  .trending-prices del {
-    font-size: 9px;
+  .trending-price-row strong {
+    font-size: 13px;
   }
 
-  .trending-add-btn {
-    width: 27px;
-    height: 27px;
-  }
-}
-
-/* =========================================
-   LARGE DESKTOP
-========================================= */
-
-@media (min-width: 1600px) {
-  .trending-section {
-    padding: 90px 0;
-  }
-
-  .trending-container {
-    max-width: 1800px;
-  }
-
-  .trending-grid {
-    gap: 30px;
-  }
-
-  .trending-image-wrapper {
-    height: 340px;
-  }
-
-  .trending-product-details {
-    padding: 22px;
-  }
-
-  .trending-product-details h3 {
-    font-size: 18px;
-  }
-
-  .trending-prices strong {
-    font-size: 22px;
-  }
-}
-
-/* =========================================
-   EXTRA WIDE SCREENS
-========================================= */
-
-@media (min-width: 2561px) {
-  .trending-container {
-    max-width: 2100px;
-  }
-
-  .trending-grid {
-    gap: 38px;
-  }
-
-  .trending-image-wrapper {
-    height: 420px;
-  }
-
-  .trending-product-details h3 {
-    font-size: 22px;
+  .trending-price-row button {
+    width: 29px;
+    height: 29px;
+    font-size: 19px;
   }
 }

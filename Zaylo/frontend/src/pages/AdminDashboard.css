@@ -392,10 +392,7 @@
 
 .stats-grid {
   display: grid;
-
-  /* Six cards in one desktop row */
   grid-template-columns: repeat(6, minmax(0, 1fr));
-
   gap: 16px;
   width: 100%;
   align-items: stretch;
@@ -444,42 +441,30 @@
   font-style: normal;
 }
 
-/* Total Products - Green */
-
 .stat-card:nth-child(1) .stat-top i {
   background: #d1fae5;
   color: #059669;
 }
-
-/* Categories - Violet */
 
 .stat-card:nth-child(2) .stat-top i {
   background: #f0e7ff;
   color: #8b5cf6;
 }
 
-/* Total Users - Blue */
-
 .stat-card:nth-child(3) .stat-top i {
   background: #e3f2ff;
   color: #3988e8;
 }
-
-/* Out of Stock - Orange */
 
 .stat-card:nth-child(4) .stat-top i {
   background: #fff1df;
   color: #e99a36;
 }
 
-/* Sellers - Mint */
-
 .stat-card:nth-child(5) .stat-top i {
   background: #d8fff4;
   color: #0d9488;
 }
-
-/* Affiliaters - Soft Violet */
 
 .stat-card:nth-child(6) .stat-top i {
   background: #f0e7ff;
@@ -888,20 +873,359 @@
 }
 
 /* ============================================
+   SELLER APPLICATIONS
+============================================ */
+
+.seller-applications {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.seller-applications-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.seller-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.seller-filter-btn {
+  border: 1px solid #e5eee9;
+  background: #ffffff;
+  color: #64756b;
+  border-radius: 25px;
+  padding: 9px 15px;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.seller-filter-btn:hover {
+  border-color: #bcebd5;
+  background: #e8fff7;
+  color: #047857;
+}
+
+.seller-filter-btn.active {
+  background: linear-gradient(110deg, #d1fae5, #f5edff);
+  border-color: #bcebd5;
+  color: #047857;
+}
+
+.seller-application-card {
+  background: #ffffff;
+  border: 1px solid #e6f0e9;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: var(--admin-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition: 0.2s ease;
+}
+
+.seller-application-card:hover {
+  border-color: #bcebd5;
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.08);
+}
+
+.seller-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.seller-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.seller-card-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #d1fae5, #f0e7ff);
+  color: #047857;
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.seller-card-identity > div {
+  min-width: 0;
+}
+
+.seller-card-identity h3 {
+  margin: 0 0 5px;
+  color: #064e3b;
+  font-size: 14px;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.seller-card-identity p {
+  margin: 0;
+  color: #89978d;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.seller-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 25px;
+  font-size: 9px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.seller-status.pending {
+  background: #fff4df;
+  color: #bd7b17;
+}
+
+.seller-status.approved {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.seller-status.rejected {
+  background: #ffe8e8;
+  color: #d14343;
+}
+
+.seller-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.seller-detail-item {
+  padding: 13px;
+  border: 1px solid #edf3ef;
+  background: #f9fcfa;
+  border-radius: 11px;
+  min-width: 0;
+}
+
+.seller-detail-item small {
+  display: block;
+  color: #91a096;
+  font-size: 9px;
+  margin-bottom: 7px;
+}
+
+.seller-detail-item b {
+  display: block;
+  color: #344c3e;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.seller-documents-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.seller-documents-section h4 {
+  margin: 0;
+  color: #064e3b;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.seller-media-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.seller-media-item {
+  border: 1px solid #e6f0e9;
+  border-radius: 11px;
+  padding: 10px;
+  min-width: 0;
+  background: #f9fcfa;
+}
+
+.seller-media-item > span {
+  display: block;
+  color: #758477;
+  font-size: 10px;
+  font-weight: 750;
+  margin-bottom: 9px;
+}
+
+.seller-media-preview {
+  width: 100%;
+  height: 125px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #edf3ef;
+}
+
+.seller-document-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 9px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #e8fff7;
+  color: #047857;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 800;
+  transition: 0.2s ease;
+}
+
+.seller-document-link:hover {
+  background: #d1fae5;
+}
+
+.seller-no-document {
+  color: #9aa69e;
+  font-size: 10px;
+  padding: 10px 0;
+}
+
+.seller-rejection-info {
+  padding: 12px 14px;
+  background: #fff5f5;
+  border: 1px solid #ffe1e1;
+  border-radius: 10px;
+  color: #b84040;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.seller-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid #edf3ef;
+  padding-top: 16px;
+}
+
+.seller-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.seller-approve-btn {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.seller-approve-btn:hover {
+  background: #047857;
+  transform: translateY(-2px);
+}
+
+.seller-reject-btn {
+  background: #fff1f1;
+  color: #d14343;
+  border-color: #ffdada;
+}
+
+.seller-reject-btn:hover {
+  background: #ffe1e1;
+  transform: translateY(-2px);
+}
+
+.seller-action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.seller-empty-state {
+  padding: 55px 20px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px dashed #dcebe2;
+  border-radius: 15px;
+}
+
+.seller-empty-icon {
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #e8fff7;
+  color: #047857;
+}
+
+.seller-empty-state h3 {
+  margin: 0 0 7px;
+  color: #064e3b;
+  font-size: 14px;
+}
+
+.seller-empty-state p {
+  margin: 0;
+  color: #89978d;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.seller-error-message {
+  padding: 13px 15px;
+  background: #fff1f1;
+  border: 1px solid #ffdada;
+  border-radius: 10px;
+  color: #c24141;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ============================================
    TABLET RESPONSIVE
 ============================================ */
 
 @media (max-width: 1200px) {
-
   .stats-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
   }
-
 }
 
 @media (max-width: 1050px) {
-
   .admin-layout {
     grid-template-columns: 205px minmax(0, 1fr);
   }
@@ -913,7 +1237,20 @@
   .admin-main {
     padding: 30px 3%;
   }
+}
 
+/* ============================================
+   SELLER APPLICATIONS TABLET
+============================================ */
+
+@media (max-width: 900px) {
+  .seller-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seller-media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ============================================
@@ -921,7 +1258,6 @@
 ============================================ */
 
 @media (max-width: 700px) {
-
   .admin-top {
     min-height: 65px;
     padding: 0 4%;
@@ -1036,7 +1372,37 @@
   .profile-panel {
     grid-template-columns: 1fr;
   }
+}
 
+/* ============================================
+   SELLER APPLICATIONS MOBILE
+============================================ */
+
+@media (max-width: 600px) {
+  .seller-application-card {
+    padding: 16px;
+  }
+
+  .seller-details-grid,
+  .seller-media-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-card-header {
+    align-items: flex-start;
+  }
+
+  .seller-card-actions {
+    justify-content: stretch;
+  }
+
+  .seller-action-btn {
+    flex: 1;
+  }
+
+  .seller-media-preview {
+    height: 160px;
+  }
 }
 
 /* ============================================
@@ -1044,7 +1410,6 @@
 ============================================ */
 
 @media (max-width: 400px) {
-
   .admin-brand > span {
     display: none;
   }
@@ -1078,7 +1443,31 @@
     width: 30px;
     height: 30px;
   }
+}
 
+/* ============================================
+   SELLER APPLICATIONS SMALL MOBILE
+============================================ */
+
+@media (max-width: 380px) {
+  .seller-filter-group {
+    width: 100%;
+  }
+
+  .seller-filter-btn {
+    flex: 1;
+    padding: 8px 9px;
+    font-size: 9px;
+  }
+
+  .seller-card-identity {
+    gap: 9px;
+  }
+
+  .seller-card-avatar {
+    width: 39px;
+    height: 39px;
+  }
 }
 
 /* ============================================
@@ -1091,12 +1480,643 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .admin-shell *,
   .admin-shell *::before,
   .admin-shell *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
 
+/* ============================================
+   FIX: SELLER DOCUMENT IMAGE SIZE
+============================================ */
+
+.seller-applications .seller-media-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 220px)) !important;
+  gap: 15px !important;
+  align-items: start;
+}
+
+.seller-applications .seller-media-item {
+  width: 100% !important;
+  max-width: 220px !important;
+  min-width: 0 !important;
+  padding: 12px !important;
+  overflow: hidden !important;
+  background: #f9fcfa !important;
+  border: 1px solid #e2eee7 !important;
+  border-radius: 12px !important;
+}
+
+.seller-applications .seller-media-item img,
+.seller-applications img.seller-media-preview,
+.seller-applications .seller-media-preview {
+  display: block !important;
+  width: 100% !important;
+  max-width: 190px !important;
+  height: 135px !important;
+  max-height: 135px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  margin: 0 auto !important;
+  padding: 5px !important;
+  background: #ffffff !important;
+  border: 1px solid #e5eee9 !important;
+  border-radius: 9px !important;
+}
+
+/* Document preview links */
+
+.seller-applications .seller-document-link {
+  display: inline-flex !important;
+  margin-top: 10px !important;
+  padding: 9px 13px !important;
+  border-radius: 8px !important;
+  background: #d1fae5 !important;
+  color: #047857 !important;
+  text-decoration: none !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+}
+
+.seller-applications .seller-document-link:hover {
+  background: #a7f3d0 !important;
+}
+
+/* ============================================
+   FIX: SELLER FILTER BUTTON COLORS
+============================================ */
+
+.seller-applications-toolbar button,
+.seller-filter-group button,
+.seller-filter-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+
+  border: 1px solid #ccebdd !important;
+  background: #ffffff !important;
+  color: #047857 !important;
+
+  border-radius: 25px !important;
+  padding: 10px 17px !important;
+
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.seller-applications-toolbar button:hover,
+.seller-filter-group button:hover,
+.seller-filter-btn:hover {
+  background: #d1fae5 !important;
+  border-color: #10b981 !important;
+  color: #047857 !important;
+}
+
+/* Selected filter */
+
+.seller-applications-toolbar button.active,
+.seller-filter-group button.active,
+.seller-filter-btn.active,
+.seller-applications-toolbar button[aria-pressed="true"] {
+  background: linear-gradient(
+    110deg,
+    #10b981,
+    #047857
+  ) !important;
+
+  color: #ffffff !important;
+  border-color: #047857 !important;
+
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.20) !important;
+}
+
+/* ============================================
+   APPROVE / REJECT BUTTONS
+============================================ */
+
+.seller-applications .seller-card-actions button,
+.seller-applications .seller-action-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+
+  border-radius: 9px !important;
+  padding: 11px 17px !important;
+
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.seller-applications .seller-card-actions .seller-approve-btn,
+.seller-applications .seller-approve-btn {
+  background: linear-gradient(
+    110deg,
+    #10b981,
+    #047857
+  ) !important;
+
+  color: #ffffff !important;
+  border: 1px solid #047857 !important;
+}
+
+.seller-applications .seller-card-actions .seller-approve-btn:hover {
+  background: #065f46 !important;
+  transform: translateY(-2px);
+}
+
+.seller-applications .seller-card-actions .seller-reject-btn,
+.seller-applications .seller-reject-btn {
+  background: #fff1f1 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+}
+
+.seller-applications .seller-card-actions .seller-reject-btn:hover {
+  background: #fee2e2 !important;
+  transform: translateY(-2px);
+}
+
+/* ============================================
+   MOBILE DOCUMENT PREVIEW
+============================================ */
+
+@media (max-width: 600px) {
+  .seller-applications .seller-media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .seller-applications .seller-media-item {
+    max-width: 100% !important;
+  }
+
+  .seller-applications .seller-media-item img,
+  .seller-applications .seller-media-preview {
+    max-width: 100% !important;
+    height: 115px !important;
+  }
+
+  .seller-applications-toolbar button,
+  .seller-filter-group button {
+    padding: 9px 11px !important;
+    font-size: 10px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .seller-applications .seller-media-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ============================================
+   SELLER APPLICATIONS - COMPLETE CARD DESIGN
+============================================ */
+
+.seller-application-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 24px;
+  margin-bottom: 20px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  background: #ffffff;
+  border: 1px solid #e3eee7;
+  border-radius: 18px;
+
+  box-shadow: 0 8px 25px rgba(16, 78, 59, 0.06);
+  overflow: hidden;
+  transition: 0.25s ease;
+}
+
+.seller-application-card:hover {
+  border-color: #bcebd5;
+  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.10);
+}
+
+/* ============================================
+   CARD HEADER
+============================================ */
+
+.seller-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  width: 100%;
+}
+
+.seller-card-header h3 {
+  margin: 0 0 6px;
+  color: #064e3b;
+  font-size: 17px;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.seller-card-header p {
+  margin: 0;
+  color: #84938a;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Status */
+
+.seller-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 15px;
+  border-radius: 30px;
+
+  font-size: 10px;
+  font-weight: 850;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.seller-status.pending {
+  background: #fff3d9;
+  color: #b7791f;
+}
+
+.seller-status.approved {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.seller-status.rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ============================================
+   SELLER DETAILS GRID
+============================================ */
+
+.seller-details-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.seller-detail {
+  min-width: 0;
+  padding: 13px 14px;
+
+  background: #f8fcfa;
+  border: 1px solid #eaf1ec;
+  border-radius: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.seller-detail small {
+  color: #84938a;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.seller-detail b {
+  color: #263b32;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ============================================
+   PAN IMAGE AND STORE LOGO
+============================================ */
+
+.seller-media-section {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.seller-media-item {
+  width: 220px;
+  max-width: 100%;
+  min-width: 0;
+
+  padding: 13px;
+  background: #f9fcfa;
+  border: 1px solid #e3eee7;
+  border-radius: 13px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.seller-media-item > small {
+  color: #52675a;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.seller-media-item > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 140px;
+  padding: 7px;
+
+  background: #ffffff;
+  border: 1px solid #e5eee9;
+  border-radius: 9px;
+
+  overflow: hidden;
+}
+
+.seller-media-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 125px;
+
+  object-fit: contain;
+  object-position: center;
+
+  border-radius: 6px;
+  transition: transform 0.2s ease;
+}
+
+.seller-media-item > a:hover img {
+  transform: scale(1.04);
+}
+
+/* ============================================
+   VERIFICATION DOCUMENTS
+============================================ */
+
+.seller-document-list {
+  width: 100%;
+  padding: 15px;
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  background: #f8fcfa;
+  border: 1px solid #e5eee9;
+  border-radius: 11px;
+}
+
+.seller-document-list > b {
+  width: 100%;
+  color: #064e3b;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.seller-document-list > small {
+  color: #89978d;
+  font-size: 10px;
+}
+
+.seller-document-list > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 9px 13px;
+
+  background: #e8fff7;
+  border: 1px solid #c9f0df;
+  border-radius: 8px;
+
+  color: #047857;
+  text-decoration: none;
+
+  font-size: 10px;
+  font-weight: 800;
+  transition: 0.2s ease;
+}
+
+.seller-document-list > a:hover {
+  background: #d1fae5;
+  border-color: #10b981;
+}
+
+/* ============================================
+   REJECTION REASON
+============================================ */
+
+.seller-rejection-reason {
+  width: 100%;
+  padding: 13px 15px;
+
+  background: #fff3f3;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+
+  color: #b91c1c;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* ============================================
+   APPROVE / REJECT ACTION BUTTONS
+============================================ */
+
+.seller-card-actions {
+  width: 100%;
+  padding-top: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  border-top: 1px solid #edf3ef;
+}
+
+.seller-card-actions button {
+  min-width: 135px;
+  min-height: 42px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 11px 19px;
+
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 850;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Approve */
+
+.seller-card-actions .seller-approve-btn {
+  background: linear-gradient(110deg, #10b981, #047857);
+  border: 1px solid #047857;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+}
+
+.seller-card-actions .seller-approve-btn:hover:not(:disabled) {
+  background: linear-gradient(110deg, #059669, #065f46);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(16, 185, 129, 0.22);
+}
+
+/* Reject */
+
+.seller-card-actions .seller-reject-btn {
+  background: #fff1f1;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.seller-card-actions .seller-reject-btn:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #f87171;
+  transform: translateY(-2px);
+}
+
+/* Disabled */
+
+.seller-card-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ============================================
+   FILTER BUTTONS
+============================================ */
+
+.seller-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.seller-filter-btn {
+  appearance: none;
+  border: 1px solid #ccebdd;
+  background: #ffffff;
+  color: #047857;
+
+  border-radius: 25px;
+  padding: 10px 17px;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.seller-filter-btn:hover {
+  background: #e8fff7;
+  border-color: #10b981;
+  transform: translateY(-1px);
+}
+
+.seller-filter-btn.active {
+  background: linear-gradient(110deg, #10b981, #047857);
+  color: #ffffff;
+  border-color: #047857;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+}
+
+/* ============================================
+   MOBILE RESPONSIVE
+============================================ */
+
+@media (max-width: 850px) {
+  .seller-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .seller-application-card {
+    padding: 16px;
+    gap: 17px;
+  }
+
+  .seller-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-media-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seller-media-item {
+    width: 100%;
+  }
+
+  .seller-media-item > a {
+    height: 115px;
+  }
+
+  .seller-media-item img {
+    max-height: 100px;
+  }
+
+  .seller-card-actions {
+    justify-content: stretch;
+  }
+
+  .seller-card-actions button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .seller-media-section {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-card-header h3 {
+    font-size: 14px;
+  }
+
+  .seller-filter-group {
+    gap: 6px;
+  }
+
+  .seller-filter-btn {
+    padding: 9px 11px;
+    font-size: 10px;
+  }
 }

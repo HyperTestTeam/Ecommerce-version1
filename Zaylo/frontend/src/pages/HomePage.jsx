@@ -405,26 +405,6 @@ function HomePage() {
         </div>
       </section>
 
-      {/* BEST SELLERS */}
-
-      <section className="featured-section">
-        <div className="section-heading">
-          <div>
-            <span className="small-heading">
-              CUSTOMER FAVOURITES
-            </span>
-
-            <h2>Best Sellers</h2>
-          </div>
-
-          <Link to="/best-sellers">View All →</Link>
-        </div>
-
-        <p className="no-products">
-          Discover our customer favourite products.
-        </p>
-      </section>
-
       {/* REGULAR PRODUCTS */}
 
       <section className="featured-section">

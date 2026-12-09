@@ -1,3 +1,7 @@
+/* ==========================================
+   ZAYLO FLASH DEALS
+   Dark Navy + Mint Green + Violet
+========================================== */
 
 .flash-page {
   min-height: 100vh;
@@ -6,14 +10,21 @@
   font-family: "DM Sans", sans-serif;
 }
 
-/* HERO */
+/* ==========================================
+   HERO
+========================================== */
 
 .flash-hero {
   position: relative;
   min-height: 480px;
   padding: 85px 8% 65px;
   overflow: hidden;
-  background: linear-gradient(120deg, #06111F, #0B1D2B 60%, #17152E);
+  background: linear-gradient(
+    120deg,
+    #06111F,
+    #0B1D2B 60%,
+    #17152E
+  );
   border-bottom: 1px solid rgba(53, 240, 176, 0.18);
 }
 
@@ -64,7 +75,7 @@
   font-size: 14px;
   font-weight: 800;
   text-decoration: none;
-  transition: .3s;
+  transition: 0.3s;
 }
 
 .flash-shop-btn:hover {
@@ -73,7 +84,9 @@
   transform: translateY(-3px);
 }
 
-/* HERO ART */
+/* ==========================================
+   HERO ART
+========================================== */
 
 .flash-hero-art {
   position: absolute;
@@ -92,7 +105,7 @@
   height: 280px;
   border-radius: 50%;
   background: #35F0B0;
-  opacity: .12;
+  opacity: 0.12;
   filter: blur(55px);
 }
 
@@ -102,11 +115,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(53, 240, 176, .5);
+  border: 1px solid rgba(53, 240, 176, 0.5);
   border-radius: 50%;
   color: #35F0B0;
-  background: rgba(53, 240, 176, .06);
-  box-shadow: 0 0 60px rgba(53, 240, 176, .12);
+  background: rgba(53, 240, 176, 0.06);
+  box-shadow: 0 0 60px rgba(53, 240, 176, 0.12);
 }
 
 .flash-art-label,
@@ -129,13 +142,17 @@
   color: #35F0B0;
 }
 
+/* ==========================================
+   HERO BOTTOM
+========================================== */
+
 .flash-hero-bottom {
   display: flex;
   flex-wrap: wrap;
   gap: 30px;
   margin-top: 55px;
   padding-top: 22px;
-  border-top: 1px solid rgba(53, 240, 176, .18);
+  border-top: 1px solid rgba(53, 240, 176, 0.18);
 }
 
 .flash-hero-bottom span {
@@ -148,7 +165,13 @@
   letter-spacing: 1px;
 }
 
-/* PRODUCTS */
+.flash-hero-bottom svg {
+  color: #35F0B0;
+}
+
+/* ==========================================
+   PRODUCTS SECTION
+========================================== */
 
 .flash-products-section {
   width: 90%;
@@ -192,13 +215,16 @@
   font-size: 14px;
   font-weight: 800;
   text-decoration: none;
+  transition: 0.3s;
 }
 
 .flash-view-all:hover {
   color: #914BEE;
 }
 
-/* GRID */
+/* ==========================================
+   PRODUCT GRID
+========================================== */
 
 .flash-grid {
   display: grid;
@@ -210,16 +236,29 @@
   overflow: hidden;
   min-width: 0;
   background: #0B1D2B;
-  border: 1px solid rgba(53, 240, 176, .18);
+  border: 1px solid rgba(53, 240, 176, 0.18);
   border-radius: 16px;
-  transition: .3s;
+  transition: 0.3s;
 }
 
 .flash-card:hover {
   transform: translateY(-7px);
   border-color: #35F0B0;
-  box-shadow: 0 12px 30px rgba(53, 240, 176, .1);
+  box-shadow: 0 12px 30px rgba(53, 240, 176, 0.1);
 }
+
+.flash-card-upcoming {
+  border-color: rgba(145, 75, 238, 0.4);
+}
+
+.flash-card-upcoming:hover {
+  border-color: #914BEE;
+  box-shadow: 0 12px 30px rgba(145, 75, 238, 0.12);
+}
+
+/* ==========================================
+   PRODUCT IMAGE
+========================================== */
 
 .flash-image-wrap {
   position: relative;
@@ -233,7 +272,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .5s;
+  transition: transform 0.5s;
 }
 
 .flash-card:hover .flash-image-wrap img {
@@ -241,13 +280,15 @@
 }
 
 .flash-discount,
-.flash-sold {
+.flash-sold,
+.flash-upcoming-label {
   position: absolute;
   top: 13px;
   padding: 8px 11px;
   border-radius: 5px;
   font-size: 10px;
   font-weight: 900;
+  letter-spacing: 0.5px;
 }
 
 .flash-discount {
@@ -263,14 +304,31 @@
   border: 1px solid #35F0B0;
 }
 
+.flash-upcoming-label {
+  right: 12px;
+  color: white;
+  background: #914BEE;
+}
+
 .flash-no-image {
   width: 100%;
   height: 100%;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 10px;
   color: #35F0B0;
 }
+
+.flash-no-image span {
+  font-size: 11px;
+  color: #8998A9;
+}
+
+/* ==========================================
+   PRODUCT DETAILS
+========================================== */
 
 .flash-card-details {
   padding: 18px;
@@ -283,6 +341,7 @@
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 
 .flash-product-name {
@@ -294,11 +353,58 @@
   line-height: 1.5;
   font-weight: 650;
   text-decoration: none;
+  transition: 0.2s;
 }
 
 .flash-product-name:hover {
   color: #35F0B0;
 }
+
+/* ==========================================
+   COUNTDOWN
+========================================== */
+
+.flash-countdown {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 0 15px;
+  padding: 11px 12px;
+  border: 1px solid rgba(53, 240, 176, 0.2);
+  border-radius: 8px;
+  background: rgba(53, 240, 176, 0.06);
+}
+
+.flash-countdown-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #35F0B0;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+}
+
+.flash-countdown strong {
+  color: #F5F7FC;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flash-countdown-upcoming {
+  border-color: rgba(145, 75, 238, 0.35);
+  background: rgba(145, 75, 238, 0.08);
+}
+
+.flash-countdown-upcoming .flash-countdown-label {
+  color: #B58AFF;
+}
+
+/* ==========================================
+   PRICE ROW
+========================================== */
 
 .flash-price-row {
   display: flex;
@@ -306,7 +412,7 @@
   justify-content: space-between;
   gap: 10px;
   padding-top: 13px;
-  border-top: 1px solid rgba(53, 240, 176, .16);
+  border-top: 1px solid rgba(53, 240, 176, 0.16);
 }
 
 .flash-price-row div {
@@ -319,6 +425,7 @@
 .flash-price-row strong {
   color: #35F0B0;
   font-size: 18px;
+  font-weight: 850;
 }
 
 .flash-price-row del {
@@ -327,6 +434,7 @@
 }
 
 .flash-price-row button {
+  flex-shrink: 0;
   width: 37px;
   height: 37px;
   border-radius: 50%;
@@ -334,29 +442,98 @@
   background: #35F0B0;
   color: #06111F;
   font-size: 24px;
+  font-weight: 700;
   cursor: pointer;
+  transition: 0.3s;
 }
 
 .flash-price-row button:hover:not(:disabled) {
   background: #914BEE;
   color: white;
   border-color: #914BEE;
+  transform: scale(1.08);
 }
 
 .flash-price-row button:disabled {
-  opacity: .4;
+  opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* ==========================================
+   UPCOMING NOTE
+========================================== */
+
+.flash-upcoming-note {
+  margin: 12px 0 0;
+  color: #B58AFF;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   LOADING
+========================================== */
 
 .flash-message,
 .flash-empty {
   padding: 55px 20px;
   text-align: center;
   color: #AAB8C8;
-  border: 1px solid rgba(53, 240, 176, .18);
+  border: 1px solid rgba(53, 240, 176, 0.18);
   border-radius: 15px;
   background: #0B1D2B;
 }
+
+.flash-loader {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-right: 10px;
+  vertical-align: middle;
+  border: 3px solid rgba(53, 240, 176, 0.2);
+  border-top-color: #35F0B0;
+  border-radius: 50%;
+  animation: flash-spin 0.8s linear infinite;
+}
+
+@keyframes flash-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================
+   ERROR
+========================================== */
+
+.flash-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.flash-error svg {
+  color: #FF7777;
+}
+
+.flash-error p {
+  margin: 0;
+}
+
+.flash-error button {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #35F0B0;
+  color: #06111F;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
 
 .flash-empty svg {
   color: #35F0B0;
@@ -367,24 +544,44 @@
   color: white;
 }
 
+.flash-empty p {
+  max-width: 420px;
+  margin: 0 auto;
+  color: #8998A9;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 .flash-empty a {
   display: inline-block;
   margin-top: 20px;
   color: #35F0B0;
+  font-weight: 800;
+  text-decoration: none;
 }
 
-/* RESPONSIVE */
+.flash-empty a:hover {
+  color: #914BEE;
+}
+
+/* ==========================================
+   RESPONSIVE - TABLET
+========================================== */
 
 @media (max-width: 1050px) {
   .flash-hero-art {
     right: 3%;
-    opacity: .45;
+    opacity: 0.45;
   }
 
   .flash-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================
+   RESPONSIVE - MOBILE
+========================================== */
 
 @media (max-width: 650px) {
   .flash-hero {
@@ -397,7 +594,7 @@
     height: 180px;
     top: 40px;
     right: -25px;
-    opacity: .18;
+    opacity: 0.18;
   }
 
   .flash-circle {
@@ -455,7 +652,20 @@
   }
 
   .flash-product-name {
+    min-height: 40px;
     font-size: 12px;
+  }
+
+  .flash-countdown {
+    padding: 9px 8px;
+  }
+
+  .flash-countdown-label {
+    font-size: 8px;
+  }
+
+  .flash-countdown strong {
+    font-size: 11px;
   }
 
   .flash-price-row strong {
@@ -473,6 +683,10 @@
   }
 }
 
+/* ==========================================
+   RESPONSIVE - SMALL MOBILE
+========================================== */
+
 @media (max-width: 390px) {
   .flash-image-wrap {
     height: 155px;
@@ -484,5 +698,17 @@
 
   .flash-product-name {
     font-size: 11px;
+  }
+
+  .flash-countdown strong {
+    font-size: 10px;
+  }
+
+  .flash-price-row {
+    gap: 5px;
+  }
+
+  .flash-price-row div {
+    gap: 5px;
   }
 }

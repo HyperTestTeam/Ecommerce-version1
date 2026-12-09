@@ -1,0 +1,189 @@
+
+/* ==========================================
+   ZAYLO SELLER REGISTRATION
+========================================== */
+
+.seller-auth-container {
+  min-height: 100vh;
+  width: 100%;
+  padding: 45px 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #e5faf5, #eaf6fc, #f1eafe);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* MAIN FORM CARD */
+
+.seller-auth-form {
+  width: 100%;
+  max-width: 900px;
+  padding: 38px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(6, 78, 59, 0.10);
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 20px;
+
+  box-sizing: border-box;
+}
+
+/* MAIN HEADING */
+
+.seller-auth-form h2 {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #064e3b;
+  font-size: 29px;
+  margin: 0 0 10px;
+}
+
+/* SECTION HEADINGS */
+
+.seller-auth-form h3 {
+  grid-column: 1 / -1;
+  color: #047857;
+  font-size: 17px;
+  margin: 12px 0 2px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #d1fae5;
+}
+
+/* TEXT INPUTS AND SELECT */
+
+.seller-auth-form input:not([type="file"]),
+.seller-auth-form select,
+.seller-auth-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid #d1ded8;
+  border-radius: 9px;
+  outline: none;
+  background: #fbfefd;
+  color: #263b34;
+  font-size: 14px;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: 0.2s;
+}
+
+.seller-auth-form input:focus,
+.seller-auth-form select:focus,
+.seller-auth-form textarea:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+  background: #ffffff;
+}
+
+/* LABELS */
+
+.seller-auth-form label {
+  align-self: center;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* FILE UPLOAD */
+
+.seller-auth-form input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px dashed #a7dcca;
+  border-radius: 9px;
+  background: #f3fcf8;
+  color: #475569;
+  font-size: 12px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.seller-auth-form input[type="file"]::file-selector-button {
+  padding: 8px 12px;
+  margin-right: 8px;
+  border: none;
+  border-radius: 7px;
+  background: #d1fae5;
+  color: #047857;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ADDRESS */
+
+.seller-auth-form textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+/* SUBMIT BUTTON */
+
+.seller-auth-form button[type="submit"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 15px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #10b981, #047857);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.seller-auth-form button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.22);
+}
+
+/* MESSAGE AND LOGIN */
+
+.seller-auth-form p {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  margin: 5px 0;
+}
+
+.seller-auth-form p a {
+  color: #059669;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.seller-auth-form p a:hover {
+  color: #064e3b;
+  text-decoration: underline;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 650px) {
+  .seller-auth-container {
+    padding: 20px 12px;
+    align-items: flex-start;
+  }
+
+  .seller-auth-form {
+    grid-template-columns: 1fr;
+    padding: 24px 18px;
+    gap: 13px;
+  }
+
+  .seller-auth-form h2 {
+    font-size: 24px;
+  }
+
+  .seller-auth-form h3 {
+    font-size: 16px;
+  }
+}

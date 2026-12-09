@@ -20,6 +20,10 @@ import {
   Store,
   Handshake,
   RefreshCw,
+  CheckCircle,
+  XCircle,
+  FileText,
+  ExternalLink,
 } from "lucide-react";
 
 import { fetchProducts } from "../utils/store.js";
@@ -42,10 +46,14 @@ const API_BASE_URL = "https://ecommerce-version1-8.onrender.com/api";
 // SAFE ARRAY HELPER
 // ==========================================
 
-const getArray = (data) => {
+const getArray = (data, keys = []) => {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.results)) return data.results;
-  if (Array.isArray(data?.users)) return data.users;
+
+  for (const key of keys) {
+    if (Array.isArray(data?.[key])) return data[key];
+  }
+
   return [];
 };
 
@@ -54,10 +62,7 @@ const getArray = (data) => {
 // ==========================================
 
 const isProductOutOfStock = (product) => {
-  const stock =
-    product.stock_quantity ??
-    product.stock ??
-    null;
+  const stock = product.stock_quantity ?? product.stock ?? null;
 
   if (stock !== null && stock !== "") {
     return Number(stock) <= 0;
@@ -82,35 +87,211 @@ const getUserRole = (user) => {
 };
 
 // ==========================================
-// SELLER CHECK
+// DATE FORMAT
 // ==========================================
 
-const isSeller = (user) => {
-  const role = getUserRole(user);
+const formatDate = (value) => {
+  if (!value) return "Not available";
 
-  return (
-    role === "seller" ||
-    role === "vendor" ||
-    user.is_seller === true ||
-    user.is_vendor === true
-  );
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Not available";
+
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 };
 
 // ==========================================
-// AFFILIATE CHECK
+// SELLER APPLICATION CARD
 // ==========================================
 
-const isAffiliate = (user) => {
-  const role = getUserRole(user);
+function SellerApplicationCard({
+  seller,
+  onReview,
+  reviewingId,
+}) {
+  const status = String(seller.status || "Pending").toLowerCase();
+  const isPending = status === "pending";
+  const isReviewing = reviewingId === seller.id;
+
+  const documents = Array.isArray(seller.verification_documents)
+    ? seller.verification_documents
+    : [];
 
   return (
-    role === "affiliate" ||
-    role === "affiliater" ||
-    role === "affiliate marketer" ||
-    user.is_affiliate === true ||
-    user.is_affiliater === true
+    <article className="seller-application-card">
+      <div className="seller-card-header">
+        <div>
+          <h3>{seller.name || "Seller"}</h3>
+          <p>{seller.email || "No email available"}</p>
+        </div>
+
+        <span className={`seller-status ${status}`}>
+          {seller.status || "Pending"}
+        </span>
+      </div>
+
+      <div className="seller-details-grid">
+        <div className="seller-detail">
+          <small>Mobile number</small>
+          <b>{seller.mobile || "Not provided"}</b>
+        </div>
+
+        <div className="seller-detail">
+          <small>Business name</small>
+          <b>{seller.business_name || "Not provided"}</b>
+        </div>
+
+        <div className="seller-detail">
+          <small>Business type</small>
+          <b>{seller.business_type || "Not provided"}</b>
+        </div>
+
+        <div className="seller-detail">
+          <small>GST number</small>
+          <b>{seller.gst_number || "Not provided"}</b>
+        </div>
+
+        <div className="seller-detail">
+          <small>PAN number</small>
+          <b>{seller.pan_number || "Not provided"}</b>
+        </div>
+
+        <div className="seller-detail">
+          <small>Store name</small>
+          <b>{seller.store_name || "Not provided"}</b>
+        </div>
+
+        <div className="seller-detail">
+          <small>Categories</small>
+          <b>
+            {Array.isArray(seller.categories)
+              ? seller.categories.join(", ") || "Not provided"
+              : seller.categories || "Not provided"}
+          </b>
+        </div>
+
+        <div className="seller-detail">
+          <small>Application date</small>
+          <b>{formatDate(seller.created_at)}</b>
+        </div>
+
+        <div className="seller-detail">
+          <small>Store address</small>
+          <b>{seller.store_address || "Not provided"}</b>
+        </div>
+      </div>
+
+      {(seller.pan_image || seller.store_logo) && (
+        <div className="seller-media-section">
+          {seller.pan_image && (
+            <div className="seller-media-item">
+              <small>PAN card image</small>
+              <a
+                href={seller.pan_image}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <img
+                  src={seller.pan_image}
+                  alt="Seller PAN card"
+                />
+              </a>
+            </div>
+          )}
+
+          {seller.store_logo && (
+            <div className="seller-media-item">
+              <small>Store logo</small>
+              <a
+                href={seller.store_logo}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <img
+                  src={seller.store_logo}
+                  alt="Seller store logo"
+                />
+              </a>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="seller-document-list">
+        <b>
+          <FileText size={13} style={{ verticalAlign: "middle" }} />
+          {" "}Verification documents ({documents.length})
+        </b>
+
+        {documents.length === 0 ? (
+          <small>No additional documents uploaded.</small>
+        ) : (
+          documents.map((item, index) => {
+            const documentUrl =
+              typeof item === "string" ? item : item.document;
+
+            return documentUrl ? (
+              <a
+                key={item.id || index}
+                href={documentUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ExternalLink
+                  size={12}
+                  style={{ verticalAlign: "middle" }}
+                />
+                {" "}View document {index + 1}
+              </a>
+            ) : null;
+          })
+        )}
+      </div>
+
+      {seller.rejection_reason && (
+        <div className="seller-rejection-reason">
+          **Rejection reason:** {seller.rejection_reason}
+        </div>
+      )}
+
+      {isPending && (
+        <div className="seller-card-actions">
+          <button
+            type="button"
+            className="seller-approve-btn"
+            disabled={isReviewing}
+            onClick={() => onReview(seller, "approve")}
+          >
+            <CheckCircle
+              size={14}
+              style={{ verticalAlign: "middle" }}
+            />
+            {" "}
+            {isReviewing ? "Processing..." : "Approve Seller"}
+          </button>
+
+          <button
+            type="button"
+            className="seller-reject-btn"
+            disabled={isReviewing}
+            onClick={() => onReview(seller, "reject")}
+          >
+            <XCircle
+              size={14}
+              style={{ verticalAlign: "middle" }}
+            />
+            {" "}
+            {isReviewing ? "Processing..." : "Reject"}
+          </button>
+        </div>
+      )}
+    </article>
   );
-};
+}
 
 // ==========================================
 // ADMIN DASHBOARD
@@ -123,14 +304,25 @@ function AdminDashboard({ user, onLogout }) {
   // Backend data
   const [productsList, setProductsList] = useState([]);
   const [usersList, setUsersList] = useState([]);
+  const [sellersList, setSellersList] = useState([]);
+  const [affiliatesList, setAffiliatesList] = useState([]);
 
-  // Loading
+  // Loading states
   const [productsLoading, setProductsLoading] = useState(true);
   const [usersLoading, setUsersLoading] = useState(true);
+  const [sellersLoading, setSellersLoading] = useState(true);
+  const [affiliatesLoading, setAffiliatesLoading] = useState(true);
 
-  // Errors
+  // Error states
   const [productsError, setProductsError] = useState("");
   const [usersError, setUsersError] = useState("");
+  const [sellersError, setSellersError] = useState("");
+  const [affiliatesError, setAffiliatesError] = useState("");
+
+  // Seller application controls
+  const [sellerFilter, setSellerFilter] = useState("All");
+  const [reviewingId, setReviewingId] = useState(null);
+  const [sellerActionMessage, setSellerActionMessage] = useState("");
 
   // ========================================
   // ADMIN DETAILS
@@ -150,10 +342,25 @@ function AdminDashboard({ user, onLogout }) {
     { name: "Product Details", icon: Plus },
     { name: "Products", icon: Boxes },
     { name: "Requests", icon: ClipboardList },
+    { name: "Seller Applications", icon: Store },
     { name: "Categories", icon: Tags },
     { name: "Total Users", icon: Users },
     { name: "Profile", icon: UserRound },
   ];
+
+  // ========================================
+  // GET ADMIN TOKEN
+  // ========================================
+
+  const getToken = () => {
+    const token = sessionStorage.getItem("zaylo_access_token");
+
+    if (!token) {
+      throw new Error("Admin login token not found. Please login again.");
+    }
+
+    return token;
+  };
 
   // ========================================
   // FETCH PRODUCTS
@@ -184,18 +391,13 @@ function AdminDashboard({ user, onLogout }) {
     setUsersError("");
 
     try {
-      const token = sessionStorage.getItem("zaylo_access_token");
-
-      if (!token) {
-        throw new Error("Admin login token not found. Please login again.");
-      }
+      const token = getToken();
 
       const response = await fetch(
         `${API_BASE_URL}/users/admin/users/`,
         {
           method: "GET",
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
         }
@@ -211,7 +413,7 @@ function AdminDashboard({ user, onLogout }) {
         );
       }
 
-      setUsersList(getArray(data));
+      setUsersList(getArray(data, ["users"]));
     } catch (error) {
       console.error("Users API Error:", error);
       setUsersError(error.message || "Unable to load users.");
@@ -222,12 +424,96 @@ function AdminDashboard({ user, onLogout }) {
   };
 
   // ========================================
+  // FETCH SELLERS
+  // ========================================
+
+  const loadSellers = async () => {
+    setSellersLoading(true);
+    setSellersError("");
+
+    try {
+      const token = getToken();
+
+      const response = await fetch(
+        `${API_BASE_URL}/users/admin/sellers/`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail ||
+          data.error ||
+          "Unable to fetch seller applications."
+        );
+      }
+
+      setSellersList(getArray(data, ["sellers"]));
+    } catch (error) {
+      console.error("Sellers API Error:", error);
+      setSellersError(error.message || "Unable to load sellers.");
+      setSellersList([]);
+    } finally {
+      setSellersLoading(false);
+    }
+  };
+
+  // ========================================
+  // FETCH AFFILIATES
+  // ========================================
+
+  const loadAffiliates = async () => {
+    setAffiliatesLoading(true);
+    setAffiliatesError("");
+
+    try {
+      const token = getToken();
+
+      const response = await fetch(
+        `${API_BASE_URL}/users/admin/affiliates/`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail ||
+          data.error ||
+          "Unable to fetch affiliate accounts."
+        );
+      }
+
+      setAffiliatesList(getArray(data, ["affiliates"]));
+    } catch (error) {
+      console.error("Affiliates API Error:", error);
+      setAffiliatesError(error.message || "Unable to load affiliates.");
+      setAffiliatesList([]);
+    } finally {
+      setAffiliatesLoading(false);
+    }
+  };
+
+  // ========================================
   // LOAD DASHBOARD DATA
   // ========================================
 
   useEffect(() => {
     loadProducts();
     loadUsers();
+    loadSellers();
+    loadAffiliates();
   }, []);
 
   // ========================================
@@ -238,7 +524,7 @@ function AdminDashboard({ user, onLogout }) {
     const categories = productsList
       .map((product) => product.category)
       .filter(Boolean)
-      .map((category) => category.trim());
+      .map((category) => String(category).trim());
 
     return [...new Set(categories)].sort();
   }, [productsList]);
@@ -252,20 +538,36 @@ function AdminDashboard({ user, onLogout }) {
   }, [productsList]);
 
   // ========================================
-  // SELLERS COUNT
+  // SELLER STATUS COUNTS
   // ========================================
 
-  const sellersList = useMemo(() => {
-    return usersList.filter(isSeller);
-  }, [usersList]);
+  const pendingSellers = useMemo(
+    () => sellersList.filter(
+      (seller) => String(seller.status).toLowerCase() === "pending"
+    ),
+    [sellersList]
+  );
+
+  const approvedSellers = useMemo(
+    () => sellersList.filter(
+      (seller) => String(seller.status).toLowerCase() === "approved"
+    ),
+    [sellersList]
+  );
 
   // ========================================
-  // AFFILIATES COUNT
+  // FILTERED SELLER APPLICATIONS
   // ========================================
 
-  const affiliatesList = useMemo(() => {
-    return usersList.filter(isAffiliate);
-  }, [usersList]);
+  const filteredSellers = useMemo(() => {
+    if (sellerFilter === "All") return sellersList;
+
+    return sellersList.filter(
+      (seller) =>
+        String(seller.status || "").toLowerCase() ===
+        sellerFilter.toLowerCase()
+    );
+  }, [sellersList, sellerFilter]);
 
   // ========================================
   // RECENT PRODUCTS
@@ -288,6 +590,10 @@ function AdminDashboard({ user, onLogout }) {
   const closeMobileMenu = (name) => {
     setActive(name);
     setMobileOpen(false);
+
+    if (name === "Seller Applications") {
+      loadSellers();
+    }
   };
 
   // ========================================
@@ -295,7 +601,12 @@ function AdminDashboard({ user, onLogout }) {
   // ========================================
 
   const refreshDashboard = async () => {
-    await Promise.all([loadProducts(), loadUsers()]);
+    await Promise.all([
+      loadProducts(),
+      loadUsers(),
+      loadSellers(),
+      loadAffiliates(),
+    ]);
   };
 
   // ========================================
@@ -306,6 +617,95 @@ function AdminDashboard({ user, onLogout }) {
     await loadProducts();
     setActive("Products");
   };
+
+  // ========================================
+  // APPROVE / REJECT SELLER
+  // ========================================
+
+  const handleSellerReview = async (seller, decision) => {
+    let reason = "";
+
+    if (decision === "reject") {
+      reason = window.prompt(
+        "Please enter the reason for rejecting this seller application:"
+      );
+
+      if (reason === null) return;
+
+      reason = reason.trim();
+
+      if (!reason) {
+        window.alert("Please enter a rejection reason.");
+        return;
+      }
+    }
+
+    const confirmed = window.confirm(
+      decision === "approve"
+        ? `Are you sure you want to approve ${seller.name}'s seller application?`
+        : `Are you sure you want to reject ${seller.name}'s seller application?`
+    );
+
+    if (!confirmed) return;
+
+    setReviewingId(seller.id);
+    setSellerActionMessage("");
+
+    try {
+      const token = getToken();
+
+      const response = await fetch(
+        `${API_BASE_URL}/users/admin/sellers/${seller.id}/review/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(
+            decision === "approve"
+              ? { decision: "approve" }
+              : { decision: "reject", reason }
+          ),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail ||
+          data.error ||
+          "Unable to update seller application."
+        );
+      }
+
+      setSellerActionMessage(
+        decision === "approve"
+          ? `${seller.name} has been approved successfully.`
+          : `${seller.name}'s application has been rejected.`
+      );
+
+      await loadSellers();
+    } catch (error) {
+      console.error("Seller Review Error:", error);
+      setSellerActionMessage(
+        error.message || "Seller review failed. Please try again."
+      );
+    } finally {
+      setReviewingId(null);
+    }
+  };
+
+  // ========================================
+  // ALL DATA LOADING STATE
+  // ========================================
+
+  const isRefreshing =
+    productsLoading ||
+    usersLoading ||
+    sellersLoading ||
+    affiliatesLoading;
 
   // ========================================
   // RENDER
@@ -406,7 +806,9 @@ function AdminDashboard({ user, onLogout }) {
               <h1>{active}</h1>
 
               <p>
-                Here's what's happening with your store today.
+                {active === "Seller Applications"
+                  ? "Review and manage seller registration applications."
+                  : "Here's what's happening with your store today."}
               </p>
             </div>
 
@@ -415,16 +817,12 @@ function AdminDashboard({ user, onLogout }) {
                 type="button"
                 className="dashboard-refresh"
                 onClick={refreshDashboard}
-                disabled={productsLoading || usersLoading}
+                disabled={isRefreshing}
                 title="Refresh dashboard data"
               >
                 <RefreshCw
                   size={15}
-                  className={
-                    productsLoading || usersLoading
-                      ? "refresh-spinning"
-                      : ""
-                  }
+                  className={isRefreshing ? "refresh-spinning" : ""}
                 />
                 Refresh
               </button>
@@ -439,8 +837,6 @@ function AdminDashboard({ user, onLogout }) {
 
           {active === "Dashboard" && (
             <>
-              {/* STATISTICS CARDS - SINGLE ROW */}
-
               <div className="stats-grid">
 
                 <Stat
@@ -480,7 +876,7 @@ function AdminDashboard({ user, onLogout }) {
                   change={
                     usersError
                       ? "Unable to load users"
-                      : "Registered accounts"
+                      : "Registered customer accounts"
                   }
                 />
 
@@ -499,27 +895,33 @@ function AdminDashboard({ user, onLogout }) {
                   icon={Store}
                   label="Sellers"
                   value={
-                    usersLoading
+                    sellersLoading
                       ? "..."
                       : sellersList.length.toLocaleString("en-IN")
                   }
-                  change="Registered seller accounts"
+                  change={
+                    sellersError
+                      ? "Unable to load sellers"
+                      : `${pendingSellers.length} pending applications`
+                  }
                 />
 
                 <Stat
                   icon={Handshake}
                   label="Affiliaters"
                   value={
-                    usersLoading
+                    affiliatesLoading
                       ? "..."
                       : affiliatesList.length.toLocaleString("en-IN")
                   }
-                  change="Registered affiliate accounts"
+                  change={
+                    affiliatesError
+                      ? "Unable to load affiliates"
+                      : "Registered affiliate accounts"
+                  }
                 />
 
               </div>
-
-              {/* DASHBOARD PANELS */}
 
               <div className="admin-panels">
 
@@ -563,8 +965,7 @@ function AdminDashboard({ user, onLogout }) {
                         product.present_price ??
                         0;
 
-                      const outOfStock =
-                        isProductOutOfStock(product);
+                      const outOfStock = isProductOutOfStock(product);
 
                       return (
                         <div
@@ -582,6 +983,7 @@ function AdminDashboard({ user, onLogout }) {
                           <div>
                             <b>
                               {product.product_name ||
+                                product.name ||
                                 "Untitled Product"}
                             </b>
 
@@ -643,16 +1045,16 @@ function AdminDashboard({ user, onLogout }) {
                   </div>
 
                   <div className="health-foot">
-                    <span>Sellers</span>
+                    <span>Pending sellers</span>
                     <b>
-                      {usersLoading ? "..." : sellersList.length}
+                      {sellersLoading ? "..." : pendingSellers.length}
                     </b>
                   </div>
 
                   <div className="health-foot">
                     <span>Affiliaters</span>
                     <b>
-                      {usersLoading ? "..." : affiliatesList.length}
+                      {affiliatesLoading ? "..." : affiliatesList.length}
                     </b>
                   </div>
                 </section>
@@ -681,6 +1083,96 @@ function AdminDashboard({ user, onLogout }) {
 
           {active === "Products" && (
             <CustomerProductsAdmin />
+          )}
+
+          {/* SELLER APPLICATIONS */}
+
+          {active === "Seller Applications" && (
+            <section className="seller-applications">
+
+              <div className="seller-filter-bar">
+                <div>
+                  <span className="eyebrow">SELLER MANAGEMENT</span>
+                  <h2 style={{ margin: "6px 0", color: "#064e3b" }}>
+                    Seller applications
+                  </h2>
+                  <p className="panel-muted">
+                    Review seller details and approve or reject applications.
+                  </p>
+                </div>
+
+                <div className="seller-filter-buttons">
+                  {["All", "Pending", "Approved", "Rejected"].map(
+                    (filter) => (
+                      <button
+                        type="button"
+                        key={filter}
+                        className={
+                          sellerFilter === filter ? "active" : ""
+                        }
+                        onClick={() => setSellerFilter(filter)}
+                      >
+                        {filter}
+                        {" "}
+                        (
+                        {filter === "All"
+                          ? sellersList.length
+                          : sellersList.filter(
+                              (seller) =>
+                                String(seller.status || "").toLowerCase() ===
+                                filter.toLowerCase()
+                            ).length}
+                        )
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+
+              {sellerActionMessage && (
+                <p className="panel-muted" role="status">
+                  {sellerActionMessage}
+                </p>
+              )}
+
+              {sellersLoading ? (
+                <div className="seller-empty-state">
+                  Loading seller applications...
+                </div>
+              ) : sellersError ? (
+                <div className="seller-empty-state">
+                  {sellersError}
+                  <br />
+                  <button
+                    type="button"
+                    className="dashboard-refresh"
+                    style={{ marginTop: 14 }}
+                    onClick={loadSellers}
+                  >
+                    <RefreshCw size={14} />
+                    Try again
+                  </button>
+                </div>
+              ) : filteredSellers.length === 0 ? (
+                <div className="seller-empty-state">
+                  {sellerFilter === "All"
+                    ? "No seller applications found."
+                    : `No ${sellerFilter.toLowerCase()} seller applications found.`}
+                </div>
+              ) : (
+                <div className="seller-applications-grid">
+                  {filteredSellers.map((seller) => (
+                    <SellerApplicationCard
+                      key={seller.id}
+                      seller={seller}
+                      onReview={handleSellerReview}
+                      reviewingId={reviewingId}
+                    />
+                  ))}
+                </div>
+              )}
+
+            </section>
           )}
 
           {/* CATEGORIES */}

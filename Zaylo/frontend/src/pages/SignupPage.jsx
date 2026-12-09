@@ -1,6 +1,5 @@
-
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import {
   ArrowLeft,
@@ -439,6 +438,9 @@ export default function SignupPage({ onSignup, onBack, notice }) {
             >
               Login
             </button>
+          
+            
+
           </div>
 
         </div>

@@ -295,7 +295,7 @@ function LandingPage() {
 
         {/* TRENDING PRODUCTS */}
 
-        <TrendingNow />
+      
 
         {/* SHOP BY CATEGORY */}
 
