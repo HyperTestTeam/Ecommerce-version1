@@ -13,7 +13,7 @@ import {
 import { fetchTodayTopDeals } from "../utils/store.js";
 import "./TodayTopDeals.css";
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = "https://ecommerce-version1-8.onrender.com";
 
 const getProductImage = (product) => {
   const image =

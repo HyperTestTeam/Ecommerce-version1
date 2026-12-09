@@ -18,7 +18,7 @@ import {
 
 import "./SignupPage.css";
 
-const API_URL = "http://127.0.0.1:8000/api/users/register/";
+const API_URL = "https://ecommerce-version1-8.onrender.com/api/users/register/";
 
 export default function SignupPage({ onSignup, onBack, notice }) {
   const navigate = useNavigate();

@@ -16,7 +16,7 @@ import {
 
 import "./LoginPage.css";
 
-const API_URL = "http://127.0.0.1:8000/api/users/login/";
+const API_URL = "https://ecommerce-version1-8.onrender.com/api/users/login/";
 
 export default function LoginPage({ onSignin, onBack, notice }) {
   const navigate = useNavigate();
